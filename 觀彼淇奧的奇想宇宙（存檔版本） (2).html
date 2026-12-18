@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>觀彼淇奧的奇想宇宙</title>
+  <!-- 載入 Tailwind CSS 與復古手寫／襯線字體 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    // 配置 Tailwind 復古羊皮紙、古地圖墨水、黃銅與赤陶色票
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#F4ECDC',
+            parchmentDark: '#E6D7BC',
+            parchmentDeep: '#D7C39E',
+            sepia: '#3B2A1E',
+            sepiaLight: '#6E533E',
+            terracotta: '#9E472A',
+            brass: '#8C6D3F',
+            sage: '#4F6347',
+            indigoInk: '#2F4858'
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', '"LXGW WenKai TC"', 'Georgia', 'serif'],
+            journal: ['"LXGW WenKai TC"', '"Noto Serif TC"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 古地圖經緯網格與羊皮紙紋理背景 */
+    body {
+      background-color: #EFE4CE;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(140, 109, 63, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(158, 71, 42, 0.11) 0%, transparent 50%),
+        linear-gradient(to right, rgba(140, 109, 63, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(140, 109, 63, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #3B2A1E;
+      font-family: 'LXGW WenKai TC', 'Noto Serif TC', serif;
+      overflow-x: hidden;
+    }
+
+    /* 手帳雙線框與古地圖邊角裝飾 */
+    .journal-card {
+      background: rgba(244, 236, 220, 0.94);
+      border: 1.5px solid #8C6D3F;
+      box-shadow:
+        inset 0 0 0 3px rgba(244, 236, 220, 0.8),
+        inset 0 0 0 4px rgba(140, 109, 63, 0.35),
+        0 8px 24px rgba(59, 42, 30, 0.12);
+      border-radius: 1.15rem;
+    }
+
+    .journal-subcard {
+      background: rgba(230, 215, 188, 0.55);
+      border: 1px solid rgba(140, 109, 63, 0.55);
+      border-radius: 0.9rem;
+    }
+
+    /* 復古印章與標籤視覺 */
+    .wax-seal {
+      background: radial-gradient(circle at 30% 30%, #B85635, #7E3219);
+      box-shadow: 0 3px 8px rgba(59, 42, 30, 0.28), inset 0 1px 2px rgba(255, 235, 210, 0.45);
+    }
+
+    /* 自訂捲軸美化 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E6D7BC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #8C6D3F;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-terracotta selection:text-parchment">
+  <!-- 全域提示訊息列（取代 alert） -->
+  <div id="toast-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl bg-sepia text-parchment border border-brass shadow-xl text-sm font-bold flex items-center justify-between gap-3">
+    <span id="toast-message"></span>
+    <button id="toast-close" type="button" class="text-parchmentDark hover:text-white text-xs px-2 py-0.5 rounded cursor-pointer">✕</button>
+  </div>
+
+  <!-- 頂部古地圖手帳頁首 -->
+  <header class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-3">
+    <div class="journal-card p-4 sm:p-6 relative overflow-hidden">
+      <!-- 裝飾羅盤 SVG -->
+      <svg class="hidden md:block w-24 h-24 text-brass/25 absolute -right-3 -top-3 pointer-events-none" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="50" cy="50" r="44" />
+        <circle cx="50" cy="50" r="34" stroke-dasharray="3 3" />
+        <polygon points="50,8 56,44 92,50 56,56 50,92 44,56 8,50 44,44" />
+        <circle cx="50" cy="50" r="5" fill="currentColor" />
+      </svg>
+
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-parchmentDark border border-brass/70 text-xs text-sepiaLight mb-2">
+            <span>✦ 古地圖・復古裁縫探險誌 ✦</span>
+            <span id="current-date-stamp" class="font-semibold text-sepia"></span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-wide text-sepia">
+            觀彼淇奧的奇想宇宙
+          </h1>
+        </div>
+
+        <!-- 頂部總覽徽章與匯出／匯入／還原按鈕 -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="px-3.5 py-2 rounded-xl bg-parchmentDark/80 border border-brass/70 text-center">
+            <div class="text-[11px] text-sepiaLight">庫存布料</div>
+            <div id="header-fabric-count" class="text-base sm:text-lg font-black text-sepia">0 匹</div>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-parchmentDark/80 border border-brass/70 text-center">
+            <div class="text-[11px] text-sepiaLight">收藏架項目</div>
+            <div id="header-project-count" class="text-base sm:text-lg font-black text-sepia">0 件</div>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-parchmentDark/80 border border-brass/70 text-center">
+            <div class="text-[11px] text-sepiaLight">靈感庫數量</div>
+            <div id="header-inspiration-count" class="text-base sm:text-lg font-black text-sepia">0 則</div>
+          </div>
+          <button
+            id="btn-export-json"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-brass hover:bg-[#745932] text-parchment border border-brass text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+          >
+            ⬇ 匯出備份
+          </button>
+          <button
+            id="btn-import-json"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-sage hover:bg-[#3F5138] text-parchment border border-brass text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+          >
+            ⬆ 匯入還原
+          </button>
+          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+          <button
+            id="btn-reset-demo"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-parchment border border-brass hover:bg-parchmentDark text-sepia text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+          >
+            ↺ 還原範例誌
+          </button>
+        </div>
+      </div>
+
+      <!-- 三大章節導覽分頁 -->
+      <nav class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-5 pt-4 border-t border-brass/40" aria-label="主要章節">
+        <button
+          type="button"
+          data-tab="ledger"
+          class="nav-tab-btn p-3 rounded-xl border border-brass font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span>🧭</span>
+          <span>一、布料庫存與消費帳本</span>
+        </button>
+        <button
+          type="button"
+          data-tab="inspiration"
+          class="nav-tab-btn p-3 rounded-xl border border-brass font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span>🎨</span>
+          <span>二、靈感庫</span>
+        </button>
+        <button
+          type="button"
+          data-tab="collection"
+          class="nav-tab-btn p-3 rounded-xl border border-brass font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span>📐</span>
+          <span>三、收藏架</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pb-14 space-y-6">
+    <!-- ===================================================================== -->
+    <!-- 章節一：布料庫存與消費帳本                                             -->
+    <!-- ===================================================================== -->
+    <section id="section-ledger" class="tab-section space-y-6">
+      <!-- 年度與月份消費統計看板 -->
+      <div class="journal-card p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-sepia">布料消費總計帳本（年份／月份）</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="ledger-year-select" class="text-xs sm:text-sm font-bold text-sepia">統計年份：</label>
+            <select id="ledger-year-select" class="px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm font-bold">
+            </select>
+            <label for="ledger-month-select" class="text-xs sm:text-sm font-bold text-sepia">統計月份：</label>
+            <select id="ledger-month-select" class="px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm font-bold">
+              <option value="ALL">全年各月總覽</option>
+              <option value="01">1月</option>
+              <option value="02">2月</option>
+              <option value="03">3月</option>
+              <option value="04">4月</option>
+              <option value="05">5月</option>
+              <option value="06">6月</option>
+              <option value="07">7月</option>
+              <option value="08">8月</option>
+              <option value="09">9月</option>
+              <option value="10">10月</option>
+              <option value="11">11月</option>
+              <option value="12">12月</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-5">
+          <div class="journal-subcard p-4">
+            <div class="text-xs text-sepiaLight">選定年份總消費</div>
+            <div id="stat-year-total" class="text-2xl font-black text-terracotta mt-1">$0</div>
+            <div id="stat-year-caption" class="text-xs text-sepiaLight mt-1">共 0 筆購入紀錄</div>
+          </div>
+          <div class="journal-subcard p-4">
+            <div class="text-xs text-sepiaLight">選定月份／區間消費</div>
+            <div id="stat-month-total" class="text-2xl font-black text-sage mt-1">$0</div>
+            <div id="stat-month-caption" class="text-xs text-sepiaLight mt-1">月份布料支出彙總</div>
+          </div>
+          <div class="journal-subcard p-4">
+            <div class="text-xs text-sepiaLight">全館累計布料消費</div>
+            <div id="stat-all-total" class="text-2xl font-black text-indigoInk mt-1">$0</div>
+            <div id="stat-unit-summary" class="text-xs text-sepiaLight mt-1">庫存總量：0碼 / 0米</div>
+          </div>
+        </div>
+
+        <!-- 12 個月消費明細條 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5" id="monthly-breakdown-grid"></div>
+      </div>
+
+      <!-- 新增布料表單 + 布料庫存清單 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 新增布料紀錄表單 -->
+        <form id="fabric-form" class="lg:col-span-5 journal-card p-4 sm:p-6 space-y-4 h-fit">
+          <div class="flex items-center justify-between border-b border-brass/40 pb-3">
+            <h3 class="text-lg sm:text-xl font-black text-sepia">✦ 登錄新購入布料</h3>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-brass/20 text-sepia font-bold">最小單位 1/4</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fabric-date" class="block text-xs font-bold text-sepia mb-1">購入時間 *</label>
+              <input id="fabric-date" type="date" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label for="fabric-shop" class="block text-xs font-bold text-sepia mb-1">購入店舖 *</label>
+              <input id="fabric-shop" type="text" required placeholder="例：永樂古地圖布莊" class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fabric-name" class="block text-xs font-bold text-sepia mb-1">布料名稱／花色 *</label>
+              <input id="fabric-name" type="text" required placeholder="例：焦糖棕8安重磅帆布" class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label for="fabric-price" class="block text-xs font-bold text-sepia mb-1">價格（元）*</label>
+              <input id="fabric-price" type="number" min="0" step="1" required placeholder="例：380" class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="fabric-qty" class="block text-xs font-bold text-sepia mb-1">庫存數量 *</label>
+              <input id="fabric-qty" type="number" min="0.25" step="0.25" value="1" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label for="fabric-unit" class="block text-xs font-bold text-sepia mb-1">計量單位 *</label>
+              <select id="fabric-unit" class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm">
+                <option value="碼">碼</option>
+                <option value="米">米</option>
+              </select>
+            </div>
+            <div>
+              <label for="fabric-color" class="block text-xs font-bold text-sepia mb-1">主色票</label>
+              <input id="fabric-color" type="color" value="#9E472A" class="w-full h-[38px] px-1.5 py-1 rounded-xl bg-parchment border border-brass cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fabric-material" class="block text-xs font-bold text-sepia mb-1">材質 *</label>
+              <select id="fabric-material" class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm">
+                <option value="細帆">細帆</option>
+                <option value="8安帆">8安帆</option>
+                <option value="棉布">棉布</option>
+                <option value="絨布">絨布</option>
+              </select>
+            </div>
+            <div>
+              <label for="fabric-type" class="block text-xs font-bold text-sepia mb-1">類型 *</label>
+              <select id="fabric-type" class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm">
+                <option value="花布">花布</option>
+                <option value="定位布">定位布</option>
+                <option value="配布">配布</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="fabric-note" class="block text-xs font-bold text-sepia mb-1">手帳備註</label>
+            <input id="fabric-note" type="text" placeholder="例：適合做包底、內袋或滾邊" class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm" />
+          </div>
+
+          <!-- 上傳布料實拍／花色圖片（選填） -->
+          <div class="p-3 rounded-xl bg-parchmentDark/50 border border-brass/50 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="fabric-image-input" class="text-xs font-bold text-sepia">上傳布料圖片（選填）</label>
+              <button id="btn-clear-fabric-img" type="button" class="hidden text-[11px] text-terracotta hover:underline cursor-pointer">清除圖片</button>
+            </div>
+            <input
+              id="fabric-image-input"
+              type="file"
+              accept="image/*"
+              class="w-full text-xs text-sepia file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-brass file:bg-parchment file:text-sepia file:font-bold cursor-pointer"
+            />
+            <div id="fabric-staged-preview" class="hidden pt-1">
+              <img id="fabric-staged-img" src="" alt="布料預覽圖" class="w-24 h-20 object-cover rounded-lg border border-brass/70 bg-parchment" />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-terracotta hover:bg-[#84381F] text-parchment font-bold text-sm shadow transition cursor-pointer"
+          >
+            ＋ 加入布料庫存與帳本
+          </button>
+        </form>
+
+        <!-- 布料庫存篩選與清單 -->
+        <div class="lg:col-span-7 journal-card p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-brass/40 pb-3">
+            <div>
+              <h3 class="text-lg sm:text-xl font-black text-sepia">布料庫存名冊</h3>
+              <p class="text-xs text-sepiaLight">可微調 1/4 碼／米庫存，或一鍵送入「靈感庫」保留靈感。</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="filter-material" class="px-2.5 py-1.5 rounded-xl bg-parchment border border-brass text-xs font-bold text-sepia">
+                <option value="ALL">全部材質</option>
+                <option value="細帆">細帆</option>
+                <option value="8安帆">8安帆</option>
+                <option value="棉布">棉布</option>
+                <option value="絨布">絨布</option>
+              </select>
+              <select id="filter-type" class="px-2.5 py-1.5 rounded-xl bg-parchment border border-brass text-xs font-bold text-sepia">
+                <option value="ALL">全部類型</option>
+                <option value="花布">花布</option>
+                <option value="定位布">定位布</option>
+                <option value="配布">配布</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="fabric-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 章節二：靈感庫（資料夾、靈感名稱、自填預計包型、風格標籤、分層主配布）    -->
+    <!-- ===================================================================== -->
+    <section id="section-inspiration" class="tab-section hidden space-y-6">
+      <!-- 靈感庫資料夾列與新增資料夾 -->
+      <div class="journal-card p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-sepia">靈感庫</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              id="new-insp-folder-input"
+              type="text"
+              placeholder="新靈感資料夾名稱（例：旅行探險包）"
+              class="px-3 py-2 rounded-xl bg-parchment border border-brass text-xs sm:text-sm text-sepia"
+            />
+            <button
+              id="btn-add-insp-folder"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-sage hover:bg-[#3F5138] text-parchment text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              ＋ 新增資料夾
+            </button>
+          </div>
+        </div>
+
+        <!-- 資料夾切換 Tabs -->
+        <div id="inspiration-folder-tabs" class="flex flex-wrap gap-2 pt-2 border-t border-brass/30"></div>
+      </div>
+
+      <!-- 靈感建構器（分層主配布）＋ 上傳至靈感庫表單 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側：分層主布／配布建構區 -->
+        <div class="lg:col-span-7 journal-card p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-brass/40 pb-3">
+            <div>
+              <h3 class="text-lg sm:text-xl font-black text-sepia">分層結構</h3>
+            </div>
+            <button
+              id="btn-add-insp-layer"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-terracotta hover:bg-[#84381F] text-parchment text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              ＋ 新增層級
+            </button>
+          </div>
+
+          <div id="inspiration-layers-container" class="space-y-4"></div>
+        </div>
+
+        <!-- 右側：填寫靈感資訊並上傳進入靈感庫 -->
+        <div class="lg:col-span-5 journal-card p-4 sm:p-6 space-y-4 h-fit">
+          <div class="border-b border-brass/40 pb-3">
+            <h3 class="text-lg sm:text-xl font-black text-sepia">✦ 上傳靈感至靈感庫</h3>
+            <p class="text-xs text-sepiaLight">將目前分層的主布／配布搭配命名並歸入指定資料夾。</p>
+          </div>
+
+          <div>
+            <label for="insp-name-input" class="block text-xs font-bold text-sepia mb-1">靈感名稱 *</label>
+            <input
+              id="insp-name-input"
+              type="text"
+              placeholder="例：淇奧竹影雙層帆布郵差包"
+              class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="insp-folder-select" class="block text-xs font-bold text-sepia mb-1">放入靈感資料夾 *</label>
+              <select
+                id="insp-folder-select"
+                class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm"
+              ></select>
+            </div>
+            <div>
+              <label for="insp-bag-type-input" class="block text-xs font-bold text-sepia mb-1">預計用於哪類包型（自填）*</label>
+              <input
+                id="insp-bag-type-input"
+                type="text"
+                placeholder="自填包型，例：托特包、郵差包、束口包"
+                class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="insp-tags-input" class="block text-xs font-bold text-sepia mb-1">風格分類標籤（以逗號或空白分隔）</label>
+            <input
+              id="insp-tags-input"
+              type="text"
+              placeholder="例：復古, 古地圖, 淇奧森系, 日常通勤"
+              class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm"
+            />
+          </div>
+
+          <button
+            id="btn-upload-inspiration"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-terracotta hover:bg-[#84381F] text-parchment font-bold text-sm shadow transition cursor-pointer"
+          >
+            ⬆ 上傳至靈感庫
+          </button>
+
+          <!-- 保留靈感暫存區（一鍵加入布料） -->
+          <div class="pt-3 border-t border-brass/40 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sepia">庫存一鍵保留靈感</span>
+              <span id="reserved-fabrics-count" class="text-xs text-sepiaLight">0 項</span>
+            </div>
+            <div id="reserved-fabrics-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 靈感庫已存清單（點入資料夾看主布／配布分類縮圖，點卡片看完整分層） -->
+      <div class="journal-card p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-brass/40 pb-3">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-sepia">已存靈感清單</h3>
+            <p id="insp-current-folder-desc" class="text-xs text-sepiaLight">目前檢視：全部靈感（點擊任意靈感卡片可開啟完整分層詳情）</p>
+          </div>
+        </div>
+
+        <!-- 依「預計包型」自動生成的包型資料夾列 -->
+        <div class="space-y-2 pb-2 border-b border-brass/30">
+          <div class="text-xs font-black text-sepia">🎒 依包型自動生成的靈感資料夾（點選即可集中檢閱同包型設計）</div>
+          <div id="inspiration-bag-type-folders" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="saved-inspirations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- 靈感詳情彈窗（檢視完整分層、主布與配布明細） -->
+      <div id="inspiration-detail-modal" class="fixed inset-0 z-50 hidden bg-sepia/60 backdrop-blur-[1px] p-3 sm:p-6 flex items-center justify-center">
+        <div class="journal-card max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-3 border-b border-brass/40 pb-3">
+            <div>
+              <span id="insp-modal-folder-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-parchmentDark border border-brass text-xs font-bold text-sepia mb-1"></span>
+              <h4 id="insp-modal-title" class="text-xl font-black text-sepia"></h4>
+            </div>
+            <button id="btn-close-insp-modal" type="button" class="px-3 py-1.5 rounded-xl bg-parchmentDark hover:bg-brass/30 border border-brass text-xs font-bold text-sepia cursor-pointer">
+              ✕ 關閉
+            </button>
+          </div>
+          <div id="insp-modal-meta" class="flex flex-wrap gap-2 text-xs"></div>
+          <div id="insp-modal-tags" class="flex flex-wrap gap-1.5"></div>
+          <div id="insp-modal-layers" class="space-y-3 pt-2 border-t border-brass/30"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 章節三：收藏架（資料夾、設計圖與已完成成品、多圖上傳、首圖縮圖）         -->
+    <!-- ===================================================================== -->
+    <section id="section-collection" class="tab-section hidden space-y-6">
+      <!-- 收藏架資料夾列與新增資料夾 -->
+      <div class="journal-card p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-sepia">收藏架</h2>
+            <p class="text-xs sm:text-sm text-sepiaLight">
+              依資料夾收納待製作設計圖與已完成成品，每件作品支援上傳至少 1 張圖片（最多 10 張），資料夾與清單皆以「首圖」作為縮圖顯示。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              id="new-col-folder-input"
+              type="text"
+              placeholder="新增收藏資料夾（例：托特包、束口包）"
+              class="px-3 py-2 rounded-xl bg-parchment border border-brass text-xs sm:text-sm text-sepia"
+            />
+            <button
+              id="btn-add-col-folder"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-sage hover:bg-[#3F5138] text-parchment text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              ＋ 新增資料夾
+            </button>
+          </div>
+        </div>
+
+        <!-- 點入資料夾的資料夾卡片／按鈕列 -->
+        <div id="collection-folder-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-2 border-t border-brass/30"></div>
+      </div>
+
+      <!-- 新增設計圖／已完成成品表單 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form id="collection-form" class="lg:col-span-5 journal-card p-4 sm:p-6 space-y-4 h-fit">
+          <div class="border-b border-brass/40 pb-3">
+            <h3 class="text-lg sm:text-xl font-black text-sepia">✦ 新增設計稿或已完成成品</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="col-title" class="block text-xs font-bold text-sepia mb-1">作品／設計圖名稱 *</label>
+              <input id="col-title" type="text" required placeholder="例：古海圖雙層托特包" class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label for="col-status" class="block text-xs font-bold text-sepia mb-1">製作狀態 *</label>
+              <select id="col-status" class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm">
+                <option value="draft">待製作的設計圖</option>
+                <option value="completed">已完成的成品</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="col-folder" class="block text-xs font-bold text-sepia mb-1">所屬資料夾 *</label>
+              <select id="col-folder" class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm"></select>
+            </div>
+            <div>
+              <label for="col-date" class="block text-xs font-bold text-sepia mb-1">記錄日期 *</label>
+              <input id="col-date" type="date" required class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label for="col-tags" class="block text-xs font-bold text-sepia mb-1">標籤（逗號或空白分隔）</label>
+            <input id="col-tags" type="text" placeholder="例：8安帆, 托特包, 復古" class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm" />
+          </div>
+
+          <div>
+            <label for="col-notes" class="block text-xs font-bold text-sepia mb-1">版型尺寸與縫製筆記</label>
+            <textarea id="col-notes" rows="2" placeholder="記錄尺寸、內袋結構、配色心得..." class="w-full px-3 py-2 rounded-xl bg-parchment border border-brass text-sepia text-xs sm:text-sm"></textarea>
+          </div>
+
+          <!-- 上傳圖片區 -->
+          <div class="p-3 rounded-xl bg-parchmentDark/50 border border-brass/50 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="col-images-input" class="text-xs font-bold text-sepia">上傳作品圖片（至少 1 張，最多 10 張，第 1 張為首圖縮圖）*</label>
+              <span id="col-staged-count" class="text-xs font-bold text-terracotta">已選 0/10 張</span>
+            </div>
+            <input
+              id="col-images-input"
+              type="file"
+              accept="image/*"
+              multiple
+              class="w-full text-xs text-sepia file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-brass file:bg-parchment file:text-sepia file:font-bold cursor-pointer"
+            />
+            <div class="flex gap-2">
+              <input
+                id="col-img-url-input"
+                type="text"
+                placeholder="或貼上圖片網址後按加入"
+                class="flex-1 px-2.5 py-1.5 rounded-lg bg-parchment border border-brass text-xs text-sepia"
+              />
+              <button id="btn-add-col-img-url" type="button" class="px-3 py-1.5 rounded-lg bg-brass text-parchment text-xs font-bold cursor-pointer">
+                加入圖
+              </button>
+            </div>
+            <div id="col-staged-thumbs" class="grid grid-cols-3 gap-2 pt-1"></div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-terracotta hover:bg-[#84381F] text-parchment font-bold text-sm shadow transition cursor-pointer"
+          >
+            ＋ 存入收藏架
+          </button>
+        </form>
+
+        <!-- 收藏架項目清單 -->
+        <div class="lg:col-span-7 journal-card p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-brass/40 pb-3">
+            <div>
+              <h3 id="col-active-folder-heading" class="text-lg sm:text-xl font-black text-sepia">收藏架作品清單（全部資料夾）</h3>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" data-col-filter="ALL" class="col-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-brass cursor-pointer">全部</button>
+              <button type="button" data-col-filter="draft" class="col-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-brass cursor-pointer">待製作設計圖</button>
+              <button type="button" data-col-filter="completed" class="col-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-brass cursor-pointer">已完成成品</button>
+            </div>
+          </div>
+
+          <div id="collection-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- 收藏品多圖檢視彈窗 -->
+      <div id="collection-gallery-modal" class="fixed inset-0 z-50 hidden bg-sepia/65 p-3 sm:p-6 flex items-center justify-center">
+        <div class="journal-card max-w-3xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-3 border-b border-brass/40 pb-3">
+            <div>
+              <span id="col-modal-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-parchmentDark border border-brass text-xs font-bold text-sepia mb-1"></span>
+              <h4 id="col-modal-title" class="text-xl font-black text-sepia"></h4>
+            </div>
+            <button id="btn-close-col-modal" type="button" class="px-3 py-1.5 rounded-xl bg-parchmentDark hover:bg-brass/30 border border-brass text-xs font-bold text-sepia cursor-pointer">
+              ✕ 關閉
+            </button>
+          </div>
+          <p id="col-modal-notes" class="text-xs sm:text-sm text-sepiaLight"></p>
+          <div id="col-modal-tags" class="flex flex-wrap gap-1.5"></div>
+          <div id="col-modal-images" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'chi_ao_cosmic_journal_v2';
+
+      // 產生復古手繪感 SVG 預覽圖（作為收藏架預設與多圖範例）
+      function makeSketchDataUrl(title, subtitle, accentHex, bgHex) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+          <rect width="480" height="320" fill="${bgHex || '#EFE3CA'}" />
+          <rect x="14" y="14" width="452" height="292" rx="14" fill="none" stroke="#8C6D3F" stroke-width="2" stroke-dasharray="6 4" />
+          <circle cx="390" cy="82" r="34" fill="none" stroke="${accentHex || '#9E472A'}" stroke-width="1.5" opacity="0.45" />
+          <polygon points="390,52 396,76 420,82 396,88 390,112 384,88 360,82 384,76" fill="${accentHex || '#9E472A'}" opacity="0.45" />
+          <path d="M155 110 L325 110 L345 255 L135 255 Z" fill="${accentHex || '#9E472A'}" opacity="0.22" stroke="#3B2A1E" stroke-width="2.5" />
+          <path d="M190 110 Q240 55 290 110" fill="none" stroke="#3B2A1E" stroke-width="2.5" />
+          <text x="36" y="54" font-family="sans-serif" font-size="22" font-weight="bold" fill="#3B2A1E">${escapeXml(title)}</text>
+          <text x="36" y="80" font-family="sans-serif" font-size="14" fill="#6E533E">${escapeXml(subtitle)}</text>
+          <text x="36" y="286" font-family="sans-serif" font-size="12" fill="#8C6D3F">觀彼淇奧的奇想宇宙・手繪誌</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      function escapeXml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 依布料或色票產生布料原貌縮圖
+      function getFabricOriginalThumbnail(fab, fallbackColor, fallbackLabel) {
+        if (fab && fab.image) {
+          return fab.image;
+        }
+        const baseColor = (fab && fab.color) || fallbackColor || '#8C6D3F';
+        const label = (fab && (fab.material || fab.type)) || fallbackLabel || '布料';
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+          <rect width="80" height="80" rx="10" fill="${escapeXml(baseColor)}" />
+          <g stroke="#F4ECDC" stroke-width="1" opacity="0.28">
+            <line x1="0" y1="10" x2="80" y2="10" />
+            <line x1="0" y1="26" x2="80" y2="26" />
+            <line x1="0" y1="42" x2="80" y2="42" />
+            <line x1="0" y1="58" x2="80" y2="58" />
+            <line x1="0" y1="74" x2="80" y2="74" />
+            <line x1="12" y1="0" x2="12" y2="80" />
+            <line x1="28" y1="0" x2="28" y2="80" />
+            <line x1="44" y1="0" x2="44" y2="80" />
+            <line x1="60" y1="0" x2="60" y2="80" />
+          </g>
+          <rect x="6" y="54" width="68" height="20" rx="5" fill="#3B2A1E" opacity="0.72" />
+          <text x="40" y="68" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" fill="#F4ECDC">${escapeXml(label)}</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      function createDefaultState() {
+        return {
+          activeTab: 'ledger',
+          selectedYear: '2026',
+          selectedMonth: 'ALL',
+          filterMaterial: 'ALL',
+          filterType: 'ALL',
+          fabrics: [
+            {
+              id: 'fab-1',
+              date: '2026-03-14',
+              shop: '永樂古地圖布莊',
+              name: '焦糖棕8安重磅帆布',
+              price: 420,
+              qty: 1.5,
+              unit: '碼',
+              material: '8安帆',
+              type: '花布',
+              color: '#9E472A',
+              note: '挺度佳，適合托特包主體'
+            },
+            {
+              id: 'fab-2',
+              date: '2026-03-22',
+              shop: '淇奧手染工坊',
+              name: '竹影綠棉布格紋',
+              price: 260,
+              qty: 2.25,
+              unit: '米',
+              material: '棉布',
+              type: '配布',
+              color: '#4F6347',
+              note: '適合抽繩通道與內袋滾邊'
+            },
+            {
+              id: 'fab-3',
+              date: '2026-05-08',
+              shop: '南洋海圖雜貨舖',
+              name: '羅盤星象定位細帆布',
+              price: 350,
+              qty: 1.25,
+              unit: '碼',
+              material: '細帆',
+              type: '定位布',
+              color: '#8C6D3F',
+              note: '翻蓋或前袋定位裁切'
+            },
+            {
+              id: 'fab-4',
+              date: '2026-06-19',
+              shop: '暮色絨毛選物店',
+              name: '靛藍短絨布',
+              price: 310,
+              qty: 0.75,
+              unit: '米',
+              material: '絨布',
+              type: '配布',
+              color: '#2F4858',
+              note: '局部點綴或防撞內襯'
+            }
+          ],
+          reservedFabricIds: ['fab-1', 'fab-2'],
+          inspirationFolders: ['航海與星圖', '淇奧森系', '日常通勤'],
+          activeInspirationFolder: 'ALL',
+          activeInspirationBagType: 'ALL',
+          inspirationLayers: [
+            {
+              id: 'layer-1',
+              name: '第一層',
+              mains: [
+                { id: 'm-1', fabricId: 'fab-1', customColor: '#9E472A', note: '主布1：包身主視覺' },
+                { id: 'm-2', fabricId: 'fab-3', customColor: '#8C6D3F', note: '主布2：前袋定位圖案' }
+              ],
+              accents: [
+                { id: 'a-1', fabricId: 'fab-2', customColor: '#4F6347', note: '配布1：滾邊與提把襯' },
+                { id: 'a-2', fabricId: 'fab-4', customColor: '#2F4858', note: '配布2：扣環飾帶' }
+              ]
+            },
+            {
+              id: 'layer-2',
+              name: '第二層',
+              mains: [
+                { id: 'm-3', fabricId: 'fab-2', customColor: '#4F6347', note: '主布1：內袋主布' }
+              ],
+              accents: [
+                { id: 'a-3', fabricId: 'fab-1', customColor: '#9E472A', note: '配布1：拉鍊尾片' }
+              ]
+            }
+          ],
+          savedInspirations: [
+            {
+              id: 'insp-1',
+              name: '古海圖與焦糖帆布探險配',
+              bagType: '托特包',
+              folder: '航海與星圖',
+              tags: ['古地圖', '8安帆', '探險'],
+              layersCount: 2,
+              layers: [
+                {
+                  name: '第一層',
+                  mains: [
+                    { code: '主布1', label: '焦糖棕8安重磅帆布', color: '#9E472A', note: '包身主視覺' },
+                    { code: '主布2', label: '羅盤星象定位細帆布', color: '#8C6D3F', note: '前袋定位圖案' }
+                  ],
+                  accents: [
+                    { code: '配布1', label: '竹影綠棉布格紋', color: '#4F6347', note: '滾邊與提把襯' },
+                    { code: '配布2', label: '靛藍短絨布', color: '#2F4858', note: '扣環飾帶' }
+                  ]
+                },
+                {
+                  name: '第二層',
+                  mains: [
+                    { code: '主布1', label: '竹影綠棉布格紋', color: '#4F6347', note: '內袋主布' }
+                  ],
+                  accents: [
+                    { code: '配布1', label: '焦糖棕8安重磅帆布', color: '#9E472A', note: '拉鍊尾片' }
+                  ]
+                }
+              ]
+            },
+            {
+              id: 'insp-2',
+              name: '淇奧竹林清風束口配',
+              bagType: '束口包',
+              folder: '淇奧森系',
+              tags: ['淇奧', '棉布', '自然'],
+              layersCount: 1,
+              layers: [
+                {
+                  name: '第一層',
+                  mains: [
+                    { code: '主布1', label: '竹影綠棉布格紋', color: '#4F6347', note: '束口包身' }
+                  ],
+                  accents: [
+                    { code: '配布1', label: '焦糖棕8安重磅帆布', color: '#9E472A', note: '底部加厚' }
+                  ]
+                }
+              ]
+            }
+          ],
+          collectionFolders: ['托特包', '束口包', '斜背包'],
+          activeCollectionFolder: 'ALL',
+          collectionFilterStatus: 'ALL',
+          collectionItems: [
+            {
+              id: 'col-1',
+              title: '航海家雙層托特包設計圖',
+              status: 'draft',
+              folder: '托特包',
+              date: '2026-04-12',
+              tags: ['托特包', '8安帆', '草圖'],
+              notes: '袋寬 34cm、高 26cm、底寬 12cm，主布使用焦糖8安帆，內袋採配布格紋。',
+              images: [
+                makeSketchDataUrl('托特包設計圖・首圖', '正面結構與尺寸標註', '#9E472A', '#F3E7D0'),
+                makeSketchDataUrl('托特包設計圖・內袋', '隔層與提把車縫示意', '#8C6D3F', '#EAE0C8')
+              ]
+            },
+            {
+              id: 'col-2',
+              title: '淇奧森系抽繩束口包成品',
+              status: 'completed',
+              folder: '束口包',
+              date: '2026-05-25',
+              tags: ['束口包', '已完成', '棉布'],
+              notes: '已完成縫製！抽繩穿過格紋配布通道，束口時層次分明。',
+              images: [
+                makeSketchDataUrl('淇奧束口包・成品首圖', '自然光實拍與束口造型', '#4F6347', '#E8EFE4'),
+                makeSketchDataUrl('淇奧束口包・細節', '抽繩與包底車線特寫', '#9E472A', '#F3E7D0')
+              ]
+            }
+          ]
+        };
+      }
+
+      let state = loadState();
+      let stagedCollectionImages = [];
+      let stagedFabricImage = '';
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          const validTabs = ['ledger', 'inspiration', 'collection'];
+          return {
+            ...def,
+            ...parsed,
+            activeTab: validTabs.includes(parsed.activeTab) ? parsed.activeTab : 'ledger',
+            fabrics: Array.isArray(parsed.fabrics) ? parsed.fabrics : def.fabrics,
+            reservedFabricIds: Array.isArray(parsed.reservedFabricIds) ? parsed.reservedFabricIds : def.reservedFabricIds,
+            inspirationFolders: Array.isArray(parsed.inspirationFolders) && parsed.inspirationFolders.length ? parsed.inspirationFolders : def.inspirationFolders,
+            inspirationLayers: Array.isArray(parsed.inspirationLayers) && parsed.inspirationLayers.length ? parsed.inspirationLayers : def.inspirationLayers,
+            savedInspirations: Array.isArray(parsed.savedInspirations) ? parsed.savedInspirations : def.savedInspirations,
+            collectionFolders: Array.isArray(parsed.collectionFolders) && parsed.collectionFolders.length ? parsed.collectionFolders : def.collectionFolders,
+            collectionItems: Array.isArray(parsed.collectionItems) ? parsed.collectionItems : def.collectionItems
+          };
+        } catch (err) {
+          console.error('載入儲存資料失敗，使用預設資料：', err);
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('儲存資料失敗：', err);
+          showToast('儲存空間已滿或受限，部分變更僅保留於本次工作階段', 'error');
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg, type = 'info') {
+        const banner = document.getElementById('toast-banner');
+        const textEl = document.getElementById('toast-message');
+        if (!banner || !textEl) return;
+        textEl.textContent = msg;
+        banner.classList.toggle('border-terracotta', type === 'error');
+        banner.classList.toggle('border-brass', type !== 'error');
+        banner.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          banner.classList.add('hidden');
+        }, 3200);
+      }
+
+      function formatQty(val) {
+        const num = Number(val) || 0;
+        const whole = Math.floor(num);
+        const rem = Math.round((num - whole) * 4);
+        const fracMap = { 0: '', 1: '1/4', 2: '1/2', 3: '3/4' };
+        if (rem === 0) return `${whole}`;
+        if (whole === 0) return fracMap[rem];
+        return `${whole} ${fracMap[rem]}`;
+      }
+
+      function formatCurrency(num) {
+        return '$' + (Number(num) || 0).toLocaleString('zh-Hant-TW');
+      }
+
+      function getLayerChineseName(index) {
+        const chars = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+        if (index < chars.length) return `第${chars[index]}層`;
+        return `第${index + 1}層`;
+      }
+
+      // 章節一：布料庫存與消費帳本
+      function renderLedgerModule() {
+        const yearSelect = document.getElementById('ledger-year-select');
+        const monthSelect = document.getElementById('ledger-month-select');
+        const filterMat = document.getElementById('filter-material');
+        const filterType = document.getElementById('filter-type');
+
+        const yearsSet = new Set(['2026']);
+        state.fabrics.forEach((f) => {
+          if (f.date && f.date.length >= 4) yearsSet.add(f.date.slice(0, 4));
+        });
+        const sortedYears = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
+        if (!sortedYears.includes(state.selectedYear)) {
+          state.selectedYear = sortedYears[0] || '2026';
+        }
+
+        if (yearSelect) {
+          yearSelect.innerHTML = sortedYears
+            .map((y) => `<option value="${y}" ${state.selectedYear === y ? 'selected' : ''}>${y}年</option>`)
+            .join('');
+        }
+        if (monthSelect) monthSelect.value = state.selectedMonth || 'ALL';
+        if (filterMat) filterMat.value = state.filterMaterial || 'ALL';
+        if (filterType) filterType.value = state.filterType || 'ALL';
+
+        const yearItems = state.fabrics.filter((f) => (f.date || '').startsWith(state.selectedYear + '-'));
+        const yearTotal = yearItems.reduce((sum, f) => sum + (Number(f.price) || 0), 0);
+
+        const monthItems =
+          state.selectedMonth === 'ALL'
+            ? yearItems
+            : yearItems.filter((f) => (f.date || '').slice(5, 7) === state.selectedMonth);
+        const monthTotal = monthItems.reduce((sum, f) => sum + (Number(f.price) || 0), 0);
+
+        const allTotal = state.fabrics.reduce((sum, f) => sum + (Number(f.price) || 0), 0);
+        const totalYard = state.fabrics
+          .filter((f) => f.unit === '碼')
+          .reduce((sum, f) => sum + (Number(f.qty) || 0), 0);
+        const totalMeter = state.fabrics
+          .filter((f) => f.unit === '米')
+          .reduce((sum, f) => sum + (Number(f.qty) || 0), 0);
+
+        const yearTotalEl = document.getElementById('stat-year-total');
+        const yearCapEl = document.getElementById('stat-year-caption');
+        const monthTotalEl = document.getElementById('stat-month-total');
+        const monthCapEl = document.getElementById('stat-month-caption');
+        const allTotalEl = document.getElementById('stat-all-total');
+        const unitSumEl = document.getElementById('stat-unit-summary');
+
+        if (yearTotalEl) yearTotalEl.textContent = formatCurrency(yearTotal);
+        if (yearCapEl) yearCapEl.textContent = `共 ${yearItems.length} 筆購入紀錄`;
+        if (monthTotalEl) monthTotalEl.textContent = formatCurrency(monthTotal);
+        if (monthCapEl) {
+          monthCapEl.textContent =
+            state.selectedMonth === 'ALL'
+              ? `${state.selectedYear} 全年各月彙總（共 ${yearItems.length} 筆）`
+              : `${state.selectedYear}年${Number(state.selectedMonth)}月支出（共 ${monthItems.length} 筆）`;
+        }
+        if (allTotalEl) allTotalEl.textContent = formatCurrency(allTotal);
+        if (unitSumEl) unitSumEl.textContent = `庫存總量：${formatQty(totalYard)}碼 / ${formatQty(totalMeter)}米`;
+
+        // 12 個月消費明細
+        const monthlyGrid = document.getElementById('monthly-breakdown-grid');
+        if (monthlyGrid) {
+          const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+          monthlyGrid.innerHTML = months
+            .map((mm, idx) => {
+              const mSum = yearItems
+                .filter((f) => (f.date || '').slice(5, 7) === mm)
+                .reduce((acc, cur) => acc + (Number(cur.price) || 0), 0);
+              const isSelected = state.selectedMonth === mm;
+              return `
+                <button
+                  type="button"
+                  data-pick-month="${mm}"
+                  class="pick-month-btn p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-sepia text-parchment border-sepia shadow'
+                      : 'bg-parchment/80 hover:bg-parchmentDark text-sepia border-brass/60'
+                  }"
+                >
+                  <div class="text-[11px] opacity-80">${idx + 1}月</div>
+                  <div class="text-sm font-black mt-0.5">${formatCurrency(mSum)}</div>
+                </button>
+              `;
+            })
+            .join('');
+
+          monthlyGrid.querySelectorAll('.pick-month-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.selectedMonth = state.selectedMonth === btn.dataset.pickMonth ? 'ALL' : btn.dataset.pickMonth;
+              saveState();
+              renderLedgerModule();
+            });
+          });
+        }
+
+        // 布料庫存名冊
+        const listEl = document.getElementById('fabric-list');
+        if (!listEl) return;
+
+        const filteredFabs = state.fabrics.filter((f) => {
+          const okMat = state.filterMaterial === 'ALL' || f.material === state.filterMaterial;
+          const okType = state.filterType === 'ALL' || f.type === state.filterType;
+          return okMat && okType;
+        });
+
+        if (!filteredFabs.length) {
+          listEl.innerHTML = `
+            <div class="p-6 rounded-xl bg-parchment/75 border border-dashed border-brass text-center text-xs sm:text-sm text-sepiaLight">
+              目前篩選條件下沒有布料紀錄，可調整篩選或從左側登錄新布料。
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filteredFabs
+          .map((fab) => {
+            const isReserved = state.reservedFabricIds.includes(fab.id);
+            const thumbUrl = getFabricOriginalThumbnail(fab, fab.color, fab.material || fab.type);
+            return `
+              <div class="p-3.5 rounded-xl bg-parchment/95 border border-brass/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-start gap-3 min-w-0">
+                  <img
+                    src="${thumbUrl}"
+                    alt="${escapeHtml(fab.name)}"
+                    class="w-14 h-14 rounded-xl border border-brass object-cover shrink-0 bg-parchmentDark"
+                  />
+                  <div class="min-w-0 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <h4 class="text-sm sm:text-base font-black text-sepia">${escapeHtml(fab.name)}</h4>
+                      <span class="px-2 py-0.5 rounded-full bg-parchmentDark border border-brass/60 text-[11px] font-bold text-sepia">${escapeHtml(fab.material)}</span>
+                      <span class="px-2 py-0.5 rounded-full bg-terracotta/15 border border-terracotta/40 text-[11px] font-bold text-terracotta">${escapeHtml(fab.type)}</span>
+                    </div>
+                    <div class="text-xs text-sepiaLight">
+                      ${escapeHtml(fab.date || '')}・${escapeHtml(fab.shop || '')}・<strong class="text-sepia">${formatCurrency(fab.price)}</strong>
+                    </div>
+                    ${fab.note ? `<p class="text-xs text-sepiaLight">${escapeHtml(fab.note)}</p>` : ''}
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap sm:flex-col items-end justify-between gap-2 shrink-0">
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-adj-id="${fab.id}"
+                      data-adj-delta="-0.25"
+                      class="adj-qty-btn px-2 py-1 rounded-lg bg-parchmentDark hover:bg-brass/30 border border-brass text-xs font-black text-sepia cursor-pointer"
+                    >
+                      -1/4
+                    </button>
+                    <span class="px-2.5 py-1 rounded-lg bg-parchmentDark/70 border border-brass/50 text-xs font-black text-sepia">
+                      ${formatQty(fab.qty)} ${escapeHtml(fab.unit)}
+                    </span>
+                    <button
+                      type="button"
+                      data-adj-id="${fab.id}"
+                      data-adj-delta="0.25"
+                      class="adj-qty-btn px-2 py-1 rounded-lg bg-parchmentDark hover:bg-brass/30 border border-brass text-xs font-black text-sepia cursor-pointer"
+                    >
+                      +1/4
+                    </button>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-reserve-id="${fab.id}"
+                      class="reserve-fab-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                        isReserved
+                          ? 'bg-sage text-parchment border-sage'
+                          : 'bg-parchment text-sepia border-brass hover:bg-parchmentDark'
+                      }"
+                    >
+                      ${isReserved ? '✓ 已保留靈感' : '+ 保留靈感'}
+                    </button>
+                    <button
+                      type="button"
+                      data-del-fab="${fab.id}"
+                      class="del-fab-btn px-2 py-1 rounded-lg text-xs font-bold text-terracotta border border-terracotta/40 hover:bg-terracotta hover:text-parchment cursor-pointer"
+                    >
+                      刪除
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        listEl.querySelectorAll('.adj-qty-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const fab = state.fabrics.find((f) => f.id === btn.dataset.adjId);
+            if (!fab) return;
+            const nextQty = Math.max(0, Math.round(((Number(fab.qty) || 0) + Number(btn.dataset.adjDelta)) * 4) / 4);
+            fab.qty = nextQty;
+            saveState();
+            renderLedgerModule();
+          });
+        });
+
+        listEl.querySelectorAll('.reserve-fab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const fid = btn.dataset.reserveId;
+            if (state.reservedFabricIds.includes(fid)) {
+              state.reservedFabricIds = state.reservedFabricIds.filter((id) => id !== fid);
+              showToast('已取消保留靈感');
+            } else {
+              state.reservedFabricIds.push(fid);
+              showToast('已將布料加入「庫存一鍵保留靈感」');
+            }
+            saveState();
+            renderLedgerModule();
+            renderInspirationModule();
+          });
+        });
+
+        listEl.querySelectorAll('.del-fab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const fid = btn.dataset.delFab;
+            state.fabrics = state.fabrics.filter((f) => f.id !== fid);
+            state.reservedFabricIds = state.reservedFabricIds.filter((id) => id !== fid);
+            saveState();
+            renderLedgerModule();
+            renderInspirationModule();
+            renderHeaderAndTabs();
+            showToast('已刪除布料紀錄');
+          });
+        });
+      }
+
+      // 分頁與頂部總覽渲染
+      function renderHeaderAndTabs() {
+        const now = new Date();
+        const dateStamp = document.getElementById('current-date-stamp');
+        if (dateStamp) {
+          dateStamp.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+        }
+
+        const fabCount = document.getElementById('header-fabric-count');
+        const projCount = document.getElementById('header-project-count');
+        const inspCount = document.getElementById('header-inspiration-count');
+        if (fabCount) fabCount.textContent = `${state.fabrics.length} 筆`;
+        if (projCount) projCount.textContent = `${state.collectionItems.length} 件`;
+        if (inspCount) inspCount.textContent = `${state.savedInspirations.length} 則`;
+
+        document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.classList.toggle('bg-sepia', active);
+          btn.classList.toggle('text-parchment', active);
+          btn.classList.toggle('bg-parchment', !active);
+          btn.classList.toggle('text-sepia', !active);
+          btn.classList.toggle('shadow-md', active);
+        });
+
+        const sections = {
+          ledger: document.getElementById('section-ledger'),
+          inspiration: document.getElementById('section-inspiration'),
+          collection: document.getElementById('section-collection')
+        };
+
+        Object.entries(sections).forEach(([key, el]) => {
+          if (!el) return;
+          el.classList.toggle('hidden', key !== state.activeTab);
+        });
+      }
+
+      // 章節二：靈感庫
+      function renderInspirationModule() {
+        const folderTabsEl = document.getElementById('inspiration-folder-tabs');
+        const folderSelectEl = document.getElementById('insp-folder-select');
+
+        if (!state.inspirationFolders.includes(state.activeInspirationFolder) && state.activeInspirationFolder !== 'ALL') {
+          state.activeInspirationFolder = 'ALL';
+        }
+
+        const bagTypeCounts = {};
+        state.savedInspirations.forEach((item) => {
+          const bt = (item.bagType || '').trim() || '未填寫包型';
+          bagTypeCounts[bt] = (bagTypeCounts[bt] || 0) + 1;
+        });
+        const bagTypeNames = Object.keys(bagTypeCounts);
+        if (state.activeInspirationBagType !== 'ALL' && !bagTypeNames.includes(state.activeInspirationBagType)) {
+          state.activeInspirationBagType = 'ALL';
+        }
+
+        const bagFoldersEl = document.getElementById('inspiration-bag-type-folders');
+        if (bagFoldersEl) {
+          const allBagBtn = `
+            <button
+              type="button"
+              data-insp-bag-type="ALL"
+              class="insp-bag-type-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                state.activeInspirationBagType === 'ALL'
+                  ? 'bg-sepia text-parchment border-sepia shadow'
+                  : 'bg-parchment text-sepia border-brass hover:bg-parchmentDark'
+              }"
+            >
+              全部包型（${state.savedInspirations.length}）
+            </button>
+          `;
+          const dynamicBagBtns = bagTypeNames
+            .map((bt) => {
+              const active = state.activeInspirationBagType === bt;
+              return `
+                <button
+                  type="button"
+                  data-insp-bag-type="${escapeHtml(bt)}"
+                  class="insp-bag-type-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    active
+                      ? 'bg-sage text-parchment border-sage shadow'
+                      : 'bg-parchment text-sepia border-brass hover:bg-parchmentDark'
+                  }"
+                >
+                  🎒 ${escapeHtml(bt)}（${bagTypeCounts[bt]}）
+                </button>
+              `;
+            })
+            .join('');
+
+          bagFoldersEl.innerHTML = allBagBtn + dynamicBagBtns;
+          bagFoldersEl.querySelectorAll('.insp-bag-type-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.activeInspirationBagType = btn.dataset.inspBagType;
+              saveState();
+              renderInspirationModule();
+            });
+          });
+        }
+
+        const allCount = state.savedInspirations.length;
+        const folderButtonsHtml = [
+          `<button
+            type="button"
+            data-insp-folder="ALL"
+            class="insp-folder-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+              state.activeInspirationFolder === 'ALL'
+                ? 'bg-sepia text-parchment border-sepia shadow'
+                : 'bg-parchment text-sepia border-brass hover:bg-parchmentDark'
+            }"
+          >
+            📂 全部靈感（${allCount}）
+          </button>`,
+          ...state.inspirationFolders.map((fname) => {
+            const cnt = state.savedInspirations.filter((i) => i.folder === fname).length;
+            const active = state.activeInspirationFolder === fname;
+            return `
+              <button
+                type="button"
+                data-insp-folder="${escapeHtml(fname)}"
+                class="insp-folder-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                  active
+                    ? 'bg-terracotta text-parchment border-terracotta shadow'
+                    : 'bg-parchment text-sepia border-brass hover:bg-parchmentDark'
+                }"
+              >
+                📁 ${escapeHtml(fname)}（${cnt}）
+              </button>
+            `;
+          })
+        ].join('');
+
+        if (folderTabsEl) {
+          folderTabsEl.innerHTML = folderButtonsHtml;
+          folderTabsEl.querySelectorAll('.insp-folder-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.activeInspirationFolder = btn.dataset.inspFolder;
+              saveState();
+              renderInspirationModule();
+            });
+          });
+        }
+
+        if (folderSelectEl) {
+          const prevVal = folderSelectEl.value;
+          folderSelectEl.innerHTML = state.inspirationFolders
+            .map((fname) => `<option value="${escapeHtml(fname)}">${escapeHtml(fname)}</option>`)
+            .join('');
+          if (state.activeInspirationFolder !== 'ALL' && state.inspirationFolders.includes(state.activeInspirationFolder)) {
+            folderSelectEl.value = state.activeInspirationFolder;
+          } else if (state.inspirationFolders.includes(prevVal)) {
+            folderSelectEl.value = prevVal;
+          }
+        }
+
+        const layersContainer = document.getElementById('inspiration-layers-container');
+        if (layersContainer) {
+          layersContainer.innerHTML = state.inspirationLayers
+            .map((layer, lIdx) => {
+              const layerLabel = layer.name || getLayerChineseName(lIdx);
+              const renderSlotList = (slots, kind) => {
+                const prefix = kind === 'main' ? '主布' : '配布';
+                if (!slots || !slots.length) {
+                  return `<p class="text-xs text-sepiaLight italic py-1">尚未新增${prefix}編號</p>`;
+                }
+                return slots
+                  .map((slot, sIdx) => {
+                    const code = `${prefix}${sIdx + 1}`;
+                    const matchedFab = state.fabrics.find((f) => f.id === slot.fabricId);
+                    const activeColor = (matchedFab && matchedFab.color) || slot.customColor || '#8C6D3F';
+                    const slotThumbUrl = getFabricOriginalThumbnail(matchedFab, activeColor, prefix);
+                    const optionsHtml = [
+                      `<option value="">— 自訂色票或手填 —</option>`,
+                      ...state.fabrics.map(
+                        (f) =>
+                          `<option value="${f.id}" ${slot.fabricId === f.id ? 'selected' : ''}>${escapeHtml(f.name)}（${escapeHtml(f.material)}・${escapeHtml(f.type)}）</option>`
+                      )
+                    ].join('');
+
+                    return `
+                      <div class="p-2.5 rounded-xl bg-parchment border border-brass/50 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-2">
+                            <img
+                              src="${slotThumbUrl}"
+                              alt="${escapeHtml((matchedFab && matchedFab.name) || code)}"
+                              class="w-9 h-9 rounded-lg border border-sepia/60 object-cover shrink-0 bg-parchmentDark"
+                            />
+                            <span class="text-xs font-black text-sepia">${code}</span>
+                          </div>
+                          <button
+                            type="button"
+                            data-del-slot-layer="${layer.id}"
+                            data-del-slot-kind="${kind}"
+                            data-del-slot-id="${slot.id}"
+                            class="del-slot-btn text-[11px] text-terracotta hover:underline cursor-pointer"
+                          >
+                            移除
+                          </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                          <select
+                            data-slot-layer="${layer.id}"
+                            data-slot-kind="${kind}"
+                            data-slot-id="${slot.id}"
+                            class="slot-fabric-select sm:col-span-7 px-2.5 py-1.5 rounded-lg bg-parchmentDark/50 border border-brass/70 text-xs text-sepia"
+                          >
+                            ${optionsHtml}
+                          </select>
+                          <input
+                            type="color"
+                            value="${escapeHtml(activeColor)}"
+                            data-slot-layer="${layer.id}"
+                            data-slot-kind="${kind}"
+                            data-slot-id="${slot.id}"
+                            class="slot-color-input sm:col-span-2 w-full h-[30px] px-1 py-0.5 rounded-lg bg-parchment border border-brass/70 cursor-pointer"
+                          />
+                          <input
+                            type="text"
+                            value="${escapeHtml(slot.note || '')}"
+                            placeholder="部位／備註"
+                            data-slot-layer="${layer.id}"
+                            data-slot-kind="${kind}"
+                            data-slot-id="${slot.id}"
+                            class="slot-note-input sm:col-span-3 px-2 py-1.5 rounded-lg bg-parchmentDark/40 border border-brass/70 text-xs text-sepia"
+                          />
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join('');
+              };
+
+              return `
+                <div class="p-4 rounded-xl bg-parchmentDark/45 border border-brass space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-brass/30 pb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="wax-seal w-6 h-6 rounded-full text-parchment text-xs font-black inline-flex items-center justify-center">${lIdx + 1}</span>
+                      <span class="text-sm sm:text-base font-black text-sepia">${escapeHtml(layerLabel)}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button
+                        type="button"
+                        data-add-slot-layer="${layer.id}"
+                        data-add-slot-kind="main"
+                        class="add-slot-btn px-2.5 py-1 rounded-lg bg-terracotta/15 hover:bg-terracotta/25 border border-terracotta/40 text-terracotta text-xs font-bold cursor-pointer"
+                      >
+                        ＋ 主布${(layer.mains || []).length + 1}
+                      </button>
+                      <button
+                        type="button"
+                        data-add-slot-layer="${layer.id}"
+                        data-add-slot-kind="accent"
+                        class="add-slot-btn px-2.5 py-1 rounded-lg bg-sage/15 hover:bg-sage/25 border border-sage/40 text-sage text-xs font-bold cursor-pointer"
+                      >
+                        ＋ 配布${(layer.accents || []).length + 1}
+                      </button>
+                      ${
+                        state.inspirationLayers.length > 1
+                          ? `<button
+                              type="button"
+                              data-del-layer="${layer.id}"
+                              class="del-layer-btn px-2.5 py-1 rounded-lg bg-parchment hover:bg-terracotta hover:text-parchment border border-terracotta/40 text-terracotta text-xs font-bold cursor-pointer"
+                            >
+                              刪除層級
+                            </button>`
+                          : ''
+                      }
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="space-y-2">
+                      <div class="text-xs font-black text-terracotta">主布區（主布1、主布2……）</div>
+                      ${renderSlotList(layer.mains, 'main')}
+                    </div>
+                    <div class="space-y-2">
+                      <div class="text-xs font-black text-sage">配布區（配布1、配布2……）</div>
+                      ${renderSlotList(layer.accents, 'accent')}
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          layersContainer.querySelectorAll('.add-slot-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const layer = state.inspirationLayers.find((l) => l.id === btn.dataset.addSlotLayer);
+              if (!layer) return;
+              const kind = btn.dataset.addSlotKind;
+              const defaultFab = state.fabrics[0] || null;
+              const newSlot = {
+                id: 'slot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                fabricId: defaultFab ? defaultFab.id : '',
+                customColor: defaultFab ? defaultFab.color : '#8C6D3F',
+                note: ''
+              };
+              if (kind === 'main') layer.mains.push(newSlot);
+              else layer.accents.push(newSlot);
+              saveState();
+              renderInspirationModule();
+            });
+          });
+
+          layersContainer.querySelectorAll('.del-slot-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const layer = state.inspirationLayers.find((l) => l.id === btn.dataset.delSlotLayer);
+              if (!layer) return;
+              const kind = btn.dataset.delSlotKind;
+              const slotId = btn.dataset.delSlotId;
+              if (kind === 'main') layer.mains = layer.mains.filter((s) => s.id !== slotId);
+              else layer.accents = layer.accents.filter((s) => s.id !== slotId);
+              saveState();
+              renderInspirationModule();
+            });
+          });
+
+          layersContainer.querySelectorAll('.del-layer-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (state.inspirationLayers.length <= 1) return;
+              state.inspirationLayers = state.inspirationLayers.filter((l) => l.id !== btn.dataset.delLayer);
+              state.inspirationLayers.forEach((l, idx) => {
+                l.name = getLayerChineseName(idx);
+              });
+              saveState();
+              renderInspirationModule();
+            });
+          });
+
+          layersContainer.querySelectorAll('.slot-fabric-select').forEach((sel) => {
+            sel.addEventListener('change', () => {
+              const layer = state.inspirationLayers.find((l) => l.id === sel.dataset.slotLayer);
+              if (!layer) return;
+              const arr = sel.dataset.slotKind === 'main' ? layer.mains : layer.accents;
+              const slot = arr.find((s) => s.id === sel.dataset.slotId);
+              if (!slot) return;
+              slot.fabricId = sel.value;
+              const fab = state.fabrics.find((f) => f.id === sel.value);
+              if (fab && fab.color) slot.customColor = fab.color;
+              saveState();
+              renderInspirationModule();
+            });
+          });
+
+          layersContainer.querySelectorAll('.slot-color-input').forEach((inp) => {
+            inp.addEventListener('input', () => {
+              const layer = state.inspirationLayers.find((l) => l.id === inp.dataset.slotLayer);
+              if (!layer) return;
+              const arr = inp.dataset.slotKind === 'main' ? layer.mains : layer.accents;
+              const slot = arr.find((s) => s.id === inp.dataset.slotId);
+              if (!slot) return;
+              slot.customColor = inp.value;
+              saveState();
+              renderInspirationModule();
+            });
+          });
+
+          layersContainer.querySelectorAll('.slot-note-input').forEach((inp) => {
+            inp.addEventListener('change', () => {
+              const layer = state.inspirationLayers.find((l) => l.id === inp.dataset.slotLayer);
+              if (!layer) return;
+              const arr = inp.dataset.slotKind === 'main' ? layer.mains : layer.accents;
+              const slot = arr.find((s) => s.id === inp.dataset.slotId);
+              if (!slot) return;
+              slot.note = inp.value.trim();
+              saveState();
+            });
+          });
+        }
+
+        const reservedListEl = document.getElementById('reserved-fabrics-list');
+        const reservedCountEl = document.getElementById('reserved-fabrics-count');
+        const reservedFabs = state.fabrics.filter((f) => state.reservedFabricIds.includes(f.id));
+        if (reservedCountEl) reservedCountEl.textContent = `${reservedFabs.length} 項`;
+
+        if (reservedListEl) {
+          if (!reservedFabs.length) {
+            reservedListEl.innerHTML = `<p class="text-xs text-sepiaLight">尚未從布料庫存保留靈感，可在「布料庫存與消費帳本」點選「+ 保留靈感」。</p>`;
+          } else {
+            reservedListEl.innerHTML = reservedFabs
+              .map(
+                (fab) => `
+                  <div class="p-2 rounded-xl bg-parchment border border-brass/50 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <img src="${getFabricOriginalThumbnail(fab, fab.color, fab.material || fab.type)}" alt="${escapeHtml(fab.name)}" class="w-8 h-8 rounded-lg border border-sepia/50 object-cover shrink-0 bg-parchmentDark" />
+                      <span class="text-xs font-bold text-sepia truncate">${escapeHtml(fab.name)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      data-apply-reserved="${fab.id}"
+                      class="apply-reserved-btn px-2 py-1 rounded-lg bg-brass/25 hover:bg-brass/40 text-[11px] font-bold text-sepia shrink-0 cursor-pointer"
+                    >
+                      套入首層主布
+                    </button>
+                  </div>
+                `
+              )
+              .join('');
+
+            reservedListEl.querySelectorAll('.apply-reserved-btn').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const fab = state.fabrics.find((f) => f.id === btn.dataset.applyReserved);
+                if (!fab || !state.inspirationLayers.length) return;
+                const firstLayer = state.inspirationLayers[0];
+                if (!firstLayer.mains.length) {
+                  firstLayer.mains.push({
+                    id: 'slot-' + Date.now(),
+                    fabricId: fab.id,
+                    customColor: fab.color || '#9E472A',
+                    note: ''
+                  });
+                } else {
+                  firstLayer.mains[0].fabricId = fab.id;
+                  firstLayer.mains[0].customColor = fab.color || '#9E472A';
+                }
+                saveState();
+                renderInspirationModule();
+                showToast(`已將「${fab.name}」套入第一層主布1`);
+              });
+            });
+          }
+        }
+
+        const isInsideFolder = state.activeInspirationFolder !== 'ALL';
+        const isInsideBagType = state.activeInspirationBagType !== 'ALL';
+        const descEl = document.getElementById('insp-current-folder-desc');
+        if (descEl) {
+          const parts = [];
+          parts.push(isInsideFolder ? `主題資料夾「${state.activeInspirationFolder}」` : '全部主題資料夾');
+          parts.push(isInsideBagType ? `包型資料夾「${state.activeInspirationBagType}」` : '全部包型');
+          descEl.textContent = `目前檢視：${parts.join(' × ')}（${isInsideFolder ? '縮圖依主布、配布分類呈現，' : ''}點擊卡片可開完整分層）。`;
+        }
+
+        const listToShow = state.savedInspirations.filter((i) => {
+          const matchFolder = !isInsideFolder || i.folder === state.activeInspirationFolder;
+          const itemBagType = (i.bagType || '').trim() || '未填寫包型';
+          const matchBagType = !isInsideBagType || itemBagType === state.activeInspirationBagType;
+          return matchFolder && matchBagType;
+        });
+
+        const savedGrid = document.getElementById('saved-inspirations-grid');
+        if (!savedGrid) return;
+
+        if (!listToShow.length) {
+          savedGrid.innerHTML = `
+            <div class="col-span-full p-6 rounded-xl bg-parchment/75 border border-dashed border-brass text-center text-xs sm:text-sm text-sepiaLight">
+              這個靈感資料夾目前還沒有靈感，填寫上方表單即可上傳至此資料夾。
+            </div>
+          `;
+          return;
+        }
+
+        savedGrid.innerHTML = listToShow
+          .map((item) => {
+            const allMains = [];
+            const allAccents = [];
+            (item.layers || []).forEach((ly) => {
+              (ly.mains || []).forEach((m) => allMains.push({ ...m, layerName: ly.name }));
+              (ly.accents || []).forEach((a) => allAccents.push({ ...a, layerName: ly.name }));
+            });
+
+            const renderClassifiedThumbnails = () => {
+              const mainThumbs = allMains.length
+                ? allMains
+                    .map((m) => {
+                      const matchedFab = state.fabrics.find((f) => f.name === m.label || f.color === m.color);
+                      const thumbUrl = getFabricOriginalThumbnail(matchedFab, m.color || '#9E472A', '主布');
+                      return `
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-parchment border border-terracotta/45 text-[11px] font-bold text-sepia">
+                          <img src="${thumbUrl}" alt="${escapeHtml(m.code)}" class="w-6 h-6 rounded-md border border-sepia/50 object-cover shrink-0 bg-parchmentDark" />
+                          <span>${escapeHtml(m.code)}</span>
+                        </span>
+                      `;
+                    })
+                    .join('')
+                : `<span class="text-[11px] text-sepiaLight">尚無主布</span>`;
+
+              const accentThumbs = allAccents.length
+                ? allAccents
+                    .map((a) => {
+                      const matchedFab = state.fabrics.find((f) => f.name === a.label || f.color === a.color);
+                      const thumbUrl = getFabricOriginalThumbnail(matchedFab, a.color || '#4F6347', '配布');
+                      return `
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-parchment border border-sage/45 text-[11px] font-bold text-sepia">
+                          <img src="${thumbUrl}" alt="${escapeHtml(a.code)}" class="w-6 h-6 rounded-md border border-sepia/50 object-cover shrink-0 bg-parchmentDark" />
+                          <span>${escapeHtml(a.code)}</span>
+                        </span>
+                      `;
+                    })
+                    .join('')
+                : `<span class="text-[11px] text-sepiaLight">尚無配布</span>`;
+
+              return `
+                <div class="p-2.5 rounded-xl bg-parchmentDark/45 border border-brass/50 space-y-2">
+                  <div class="space-y-1">
+                    <div class="text-[11px] font-black text-terracotta">主布縮圖</div>
+                    <div class="flex flex-wrap gap-1.5">${mainThumbs}</div>
+                  </div>
+                  <div class="space-y-1 pt-1 border-t border-brass/25">
+                    <div class="text-[11px] font-black text-sage">配布縮圖</div>
+                    <div class="flex flex-wrap gap-1.5">${accentThumbs}</div>
+                  </div>
+                </div>
+              `;
+            };
+
+            const allSwatches = [...allMains, ...allAccents]
+              .map((s) => {
+                const matchedFab = state.fabrics.find((f) => f.name === s.label || f.color === s.color);
+                const thumbUrl = getFabricOriginalThumbnail(matchedFab, s.color || '#8C6D3F', s.code || '布料');
+                return `<img src="${thumbUrl}" alt="${escapeHtml(s.code)}" title="${escapeHtml(s.code)}" class="w-7 h-7 rounded-lg border border-sepia/50 object-cover inline-block bg-parchmentDark" />`;
+              })
+              .join('');
+
+            const tagsHtml = (item.tags || [])
+              .map(
+                (t) =>
+                  `<span class="px-2 py-0.5 rounded-full bg-brass/20 border border-brass/50 text-[11px] font-bold text-sepia">#${escapeHtml(t)}</span>`
+              )
+              .join('');
+
+            return `
+              <article
+                data-open-insp="${item.id}"
+                class="open-insp-card p-4 rounded-xl bg-parchment/95 border border-brass/75 hover:border-terracotta transition shadow-sm flex flex-col justify-between gap-3 cursor-pointer"
+              >
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-parchmentDark border border-brass text-xs font-bold text-sepia">
+                      📁 ${escapeHtml(item.folder || '未分類')}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-terracotta/15 border border-terracotta/40 text-xs font-bold text-terracotta">
+                      🎒 預計包型：${escapeHtml(item.bagType || '自填包型')}
+                    </span>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-base font-black text-sepia">${escapeHtml(item.name)}</h4>
+                    <span class="text-xs font-bold text-terracotta underline shrink-0">查看分層 ▸</span>
+                  </div>
+
+                  ${isInsideFolder ? renderClassifiedThumbnails() : `<div class="flex items-center gap-1.5 pt-1">${allSwatches || '<span class="text-xs text-sepiaLight">無色票</span>'}</div>`}
+
+                  ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 pt-1">${tagsHtml}</div>` : ''}
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-brass/30 text-xs">
+                  <span class="text-sepiaLight">共 ${item.layersCount || (item.layers ? item.layers.length : 1)} 層</span>
+                  <button
+                    type="button"
+                    data-del-insp="${item.id}"
+                    class="del-insp-btn px-2.5 py-1 rounded-lg text-terracotta border border-terracotta/40 hover:bg-terracotta hover:text-parchment font-bold cursor-pointer"
+                  >
+                    刪除
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        savedGrid.querySelectorAll('.open-insp-card').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.del-insp-btn')) return;
+            openInspirationModal(card.dataset.openInsp);
+          });
+        });
+
+        savedGrid.querySelectorAll('.del-insp-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.delInsp;
+            state.savedInspirations = state.savedInspirations.filter((i) => i.id !== id);
+            saveState();
+            renderInspirationModule();
+            renderHeaderAndTabs();
+            showToast('已刪除靈感');
+          });
+        });
+      }
+
+      function openInspirationModal(inspId) {
+        const item = state.savedInspirations.find((i) => i.id === inspId);
+        if (!item) return;
+
+        const modal = document.getElementById('inspiration-detail-modal');
+        document.getElementById('insp-modal-folder-badge').textContent = `📁 ${item.folder || '未分類'}`;
+        document.getElementById('insp-modal-title').textContent = item.name;
+        document.getElementById('insp-modal-meta').innerHTML = `
+          <span class="px-3 py-1 rounded-xl bg-terracotta/15 border border-terracotta/40 text-terracotta font-bold">
+            🎒 預計包型：${escapeHtml(item.bagType || '未指定')}
+          </span>
+          <span class="px-3 py-1 rounded-xl bg-parchmentDark border border-brass text-sepia font-bold">
+            層數：${item.layersCount || (item.layers ? item.layers.length : 1)} 層
+          </span>
+        `;
+
+        document.getElementById('insp-modal-tags').innerHTML = (item.tags || [])
+          .map((t) => `<span class="px-2.5 py-0.5 rounded-full bg-brass/20 border border-brass/50 text-xs font-bold text-sepia">#${escapeHtml(t)}</span>`)
+          .join('');
+
+        const layersEl = document.getElementById('insp-modal-layers');
+        layersEl.innerHTML = (item.layers || [])
+          .map((ly) => {
+            const mainsHtml = (ly.mains || []).length
+              ? ly.mains
+                  .map((m) => {
+                    const matchedFab = state.fabrics.find((f) => f.name === m.label || f.color === m.color);
+                    const thumbUrl = getFabricOriginalThumbnail(matchedFab, m.color || '#9E472A', '主布');
+                    return `
+                      <div class="flex items-center gap-2 p-2 rounded-lg bg-parchment border border-terracotta/35 text-xs">
+                        <img src="${thumbUrl}" alt="${escapeHtml(m.code)}" class="w-7 h-7 rounded-md border border-sepia/50 object-cover shrink-0 bg-parchmentDark" />
+                        <span class="font-black text-terracotta">${escapeHtml(m.code)}</span>
+                        <span class="font-bold text-sepia">${escapeHtml(m.label)}</span>
+                        ${m.note ? `<span class="text-sepiaLight">（${escapeHtml(m.note)}）</span>` : ''}
+                      </div>
+                    `;
+                  })
+                  .join('')
+              : `<p class="text-xs text-sepiaLight">無主布項目</p>`;
+
+            const accentsHtml = (ly.accents || []).length
+              ? ly.accents
+                  .map((a) => {
+                    const matchedFab = state.fabrics.find((f) => f.name === a.label || f.color === a.color);
+                    const thumbUrl = getFabricOriginalThumbnail(matchedFab, a.color || '#4F6347', '配布');
+                    return `
+                      <div class="flex items-center gap-2 p-2 rounded-lg bg-parchment border border-sage/35 text-xs">
+                        <img src="${thumbUrl}" alt="${escapeHtml(a.code)}" class="w-7 h-7 rounded-md border border-sepia/50 object-cover shrink-0 bg-parchmentDark" />
+                        <span class="font-black text-sage">${escapeHtml(a.code)}</span>
+                        <span class="font-bold text-sepia">${escapeHtml(a.label)}</span>
+                        ${a.note ? `<span class="text-sepiaLight">（${escapeHtml(a.note)}）</span>` : ''}
+                      </div>
+                    `;
+                  })
+                  .join('')
+              : `<p class="text-xs text-sepiaLight">無配布項目</p>`;
+
+            return `
+              <div class="p-3.5 rounded-xl bg-parchmentDark/45 border border-brass/60 space-y-2.5">
+                <div class="text-sm font-black text-sepia border-b border-brass/30 pb-1">${escapeHtml(ly.name)}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="space-y-1.5">
+                    <div class="text-xs font-black text-terracotta">主布</div>
+                    ${mainsHtml}
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="text-xs font-black text-sage">配布</div>
+                    ${accentsHtml}
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        modal.classList.remove('hidden');
+      }
+
+      // 章節三：收藏架
+      function renderCollectionModule() {
+        const folderGrid = document.getElementById('collection-folder-grid');
+        const colFolderSelect = document.getElementById('col-folder');
+        const headingEl = document.getElementById('col-active-folder-heading');
+
+        if (!state.collectionFolders.includes(state.activeCollectionFolder) && state.activeCollectionFolder !== 'ALL') {
+          state.activeCollectionFolder = 'ALL';
+        }
+
+        if (colFolderSelect) {
+          const prev = colFolderSelect.value;
+          colFolderSelect.innerHTML = state.collectionFolders
+            .map((fn) => `<option value="${escapeHtml(fn)}">${escapeHtml(fn)}</option>`)
+            .join('');
+          if (state.activeCollectionFolder !== 'ALL' && state.collectionFolders.includes(state.activeCollectionFolder)) {
+            colFolderSelect.value = state.activeCollectionFolder;
+          } else if (state.collectionFolders.includes(prev)) {
+            colFolderSelect.value = prev;
+          }
+        }
+
+        if (headingEl) {
+          headingEl.textContent =
+            state.activeCollectionFolder === 'ALL'
+              ? '收藏架作品清單（全部資料夾）'
+              : `收藏架資料夾：${state.activeCollectionFolder}`;
+        }
+
+        if (folderGrid) {
+          const allFirstImg =
+            (state.collectionItems[0] && state.collectionItems[0].images && state.collectionItems[0].images[0]) ||
+            makeSketchDataUrl('全部收藏', '所有設計圖與成品', '#8C6D3F', '#F4ECDC');
+
+          const allCard = `
+            <button
+              type="button"
+              data-pick-col-folder="ALL"
+              class="pick-col-folder-btn p-2.5 rounded-xl border text-left transition cursor-pointer flex flex-col gap-2 ${
+                state.activeCollectionFolder === 'ALL'
+                  ? 'bg-sepia text-parchment border-sepia shadow'
+                  : 'bg-parchment text-sepia border-brass hover:bg-parchmentDark'
+              }"
+            >
+              <img src="${allFirstImg}" alt="全部資料夾首圖" class="w-full h-20 object-cover rounded-lg border border-brass/40" />
+              <div class="flex items-center justify-between text-xs font-black">
+                <span>📂 全部</span>
+                <span>${state.collectionItems.length} 件</span>
+              </div>
+            </button>
+          `;
+
+          const folderCards = state.collectionFolders
+            .map((fn) => {
+              const itemsInFolder = state.collectionItems.filter((it) => it.folder === fn);
+              const thumb =
+                (itemsInFolder[0] && itemsInFolder[0].images && itemsInFolder[0].images[0]) ||
+                makeSketchDataUrl(fn, '尚無作品首圖', '#9E472A', '#EFE3CA');
+              const active = state.activeCollectionFolder === fn;
+              return `
+                <button
+                  type="button"
+                  data-pick-col-folder="${escapeHtml(fn)}"
+                  class="pick-col-folder-btn p-2.5 rounded-xl border text-left transition cursor-pointer flex flex-col gap-2 ${
+                    active
+                      ? 'bg-terracotta text-parchment border-terracotta shadow'
+                      : 'bg-parchment text-sepia border-brass hover:bg-parchmentDark'
+                  }"
+                >
+                  <img src="${thumb}" alt="${escapeHtml(fn)}首圖" class="w-full h-20 object-cover rounded-lg border border-brass/40" />
+                  <div class="flex items-center justify-between text-xs font-black">
+                    <span class="truncate">📁 ${escapeHtml(fn)}</span>
+                    <span class="shrink-0">${itemsInFolder.length} 件</span>
+                  </div>
+                </button>
+              `;
+            })
+            .join('');
+
+          folderGrid.innerHTML = allCard + folderCards;
+          folderGrid.querySelectorAll('.pick-col-folder-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.activeCollectionFolder = btn.dataset.pickColFolder;
+              saveState();
+              renderCollectionModule();
+            });
+          });
+        }
+
+        document.querySelectorAll('.col-filter-btn').forEach((btn) => {
+          const active = btn.dataset.colFilter === state.collectionFilterStatus;
+          btn.classList.toggle('bg-sepia', active);
+          btn.classList.toggle('text-parchment', active);
+          btn.classList.toggle('bg-parchment', !active);
+          btn.classList.toggle('text-sepia', !active);
+        });
+
+        const filteredItems = state.collectionItems.filter((it) => {
+          const matchFolder = state.activeCollectionFolder === 'ALL' || it.folder === state.activeCollectionFolder;
+          const matchStatus = state.collectionFilterStatus === 'ALL' || it.status === state.collectionFilterStatus;
+          return matchFolder && matchStatus;
+        });
+
+        const itemsGrid = document.getElementById('collection-items-grid');
+        if (!itemsGrid) return;
+
+        if (!filteredItems.length) {
+          itemsGrid.innerHTML = `
+            <div class="col-span-full p-6 rounded-xl bg-parchment/75 border border-dashed border-brass text-center text-xs sm:text-sm text-sepiaLight">
+              這個資料夾目前沒有符合條件的設計圖或已完成成品。
+            </div>
+          `;
+          return;
+        }
+
+        itemsGrid.innerHTML = filteredItems
+          .map((item) => {
+            const firstImg = (item.images && item.images[0]) || makeSketchDataUrl(item.title, '', '#8C6D3F', '#EFE3CA');
+            const imgCount = (item.images && item.images.length) || 0;
+            const statusBadge =
+              item.status === 'completed'
+                ? `<span class="px-2 py-0.5 rounded-full bg-sage text-parchment text-[11px] font-bold">已完成成品</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-terracotta/15 border border-terracotta/40 text-terracotta text-[11px] font-bold">待製作設計圖</span>`;
+
+            const tagsHtml = (item.tags || [])
+              .map((t) => `<span class="px-2 py-0.5 rounded-full bg-brass/20 text-[11px] font-bold text-sepia">#${escapeHtml(t)}</span>`)
+              .join('');
+
+            return `
+              <article class="p-3.5 rounded-xl bg-parchment/95 border border-brass/75 flex flex-col justify-between gap-3 shadow-sm">
+                <div class="space-y-2.5">
+                  <div class="relative">
+                    <img
+                      src="${firstImg}"
+                      alt="${escapeHtml(item.title)} 首圖"
+                      class="w-full h-40 object-cover rounded-xl border border-brass/60 bg-parchmentDark"
+                    />
+                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-sepia/85 text-parchment text-[11px] font-bold">
+                      首圖縮圖・共 ${imgCount} 張
+                    </span>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    ${statusBadge}
+                    <span class="text-[11px] font-bold text-sepiaLight">📁 ${escapeHtml(item.folder)}・${escapeHtml(item.date || '')}</span>
+                  </div>
+
+                  <h4 class="text-base font-black text-sepia">${escapeHtml(item.title)}</h4>
+                  ${item.notes ? `<p class="text-xs text-sepiaLight line-clamp-2">${escapeHtml(item.notes)}</p>` : ''}
+                  ${tagsHtml ? `<div class="flex flex-wrap gap-1">${tagsHtml}</div>` : ''}
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-brass/30 text-xs">
+                  <button
+                    type="button"
+                    data-open-gallery="${item.id}"
+                    class="open-gallery-btn px-2.5 py-1 rounded-lg bg-parchmentDark hover:bg-brass/30 border border-brass font-bold text-sepia cursor-pointer"
+                  >
+                    檢視全部圖檔（${imgCount}）
+                  </button>
+                  <div class="flex items-center gap-1.5">
+                    ${
+                      item.status === 'draft'
+                        ? `<button type="button" data-mark-done="${item.id}" class="mark-done-btn px-2.5 py-1 rounded-lg bg-sage text-parchment font-bold cursor-pointer">標記完成</button>`
+                        : ''
+                    }
+                    <button
+                      type="button"
+                      data-del-col="${item.id}"
+                      class="del-col-btn px-2.5 py-1 rounded-lg text-terracotta border border-terracotta/40 hover:bg-terracotta hover:text-parchment font-bold cursor-pointer"
+                    >
+                      刪除
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        itemsGrid.querySelectorAll('.open-gallery-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openCollectionGalleryModal(btn.dataset.openGallery));
+        });
+
+        itemsGrid.querySelectorAll('.mark-done-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = state.collectionItems.find((i) => i.id === btn.dataset.markDone);
+            if (!target) return;
+            target.status = 'completed';
+            saveState();
+            renderCollectionModule();
+            showToast(`已將「${target.title}」標記為已完成成品`);
+          });
+        });
+
+        itemsGrid.querySelectorAll('.del-col-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.collectionItems = state.collectionItems.filter((i) => i.id !== btn.dataset.delCol);
+            saveState();
+            renderCollectionModule();
+            renderHeaderAndTabs();
+            showToast('已從收藏架移除');
+          });
+        });
+
+        renderStagedCollectionThumbs();
+      }
+
+      function renderStagedCollectionThumbs() {
+        const countEl = document.getElementById('col-staged-count');
+        const thumbsEl = document.getElementById('col-staged-thumbs');
+        if (countEl) {
+          countEl.textContent = `已選 ${stagedCollectionImages.length}/10 張${stagedCollectionImages.length < 1 ? '（需至少1張）' : '（符合）'}`;
+          countEl.classList.toggle('text-sage', stagedCollectionImages.length >= 1);
+          countEl.classList.toggle('text-terracotta', stagedCollectionImages.length < 1);
+        }
+        if (thumbsEl) {
+          thumbsEl.innerHTML = stagedCollectionImages
+            .map(
+              (src, idx) => `
+                <div class="relative rounded-lg overflow-hidden border border-brass/60 bg-parchment">
+                  <img src="${src}" alt="預覽圖 ${idx + 1}" class="w-full h-16 object-cover" />
+                  <span class="absolute bottom-0 left-0 right-0 bg-sepia/80 text-parchment text-[10px] text-center py-0.5">
+                    ${idx === 0 ? '首圖縮圖' : `第 ${idx + 1} 張`}
+                  </span>
+                </div>
+              `
+            )
+            .join('');
+        }
+      }
+
+      function openCollectionGalleryModal(itemId) {
+        const item = state.collectionItems.find((i) => i.id === itemId);
+        if (!item) return;
+        const modal = document.getElementById('collection-gallery-modal');
+        document.getElementById('col-modal-badge').textContent =
+          `📁 ${item.folder} ・ ${item.status === 'completed' ? '已完成成品' : '待製作設計圖'}`;
+        document.getElementById('col-modal-title').textContent = item.title;
+        document.getElementById('col-modal-notes').textContent = item.notes || '無額外筆記';
+        document.getElementById('col-modal-tags').innerHTML = (item.tags || [])
+          .map((t) => `<span class="px-2.5 py-0.5 rounded-full bg-brass/20 text-xs font-bold text-sepia">#${escapeHtml(t)}</span>`)
+          .join('');
+        document.getElementById('col-modal-images').innerHTML = (item.images || [])
+          .map(
+            (src, idx) => `
+              <figure class="p-2 rounded-xl bg-parchmentDark/40 border border-brass/50 space-y-1.5">
+                <img src="${src}" alt="${escapeHtml(item.title)} 圖 ${idx + 1}" class="w-full h-52 object-cover rounded-lg" />
+                <figcaption class="text-xs font-bold text-sepia text-center">${idx === 0 ? '首圖（縮圖來源）' : `第 ${idx + 1} 張圖片`}</figcaption>
+              </figure>
+            `
+          )
+          .join('');
+        modal.classList.remove('hidden');
+      }
+
+      // 事件繫結
+      function bindEvents() {
+        const toastClose = document.getElementById('toast-close');
+        if (toastClose) {
+          toastClose.addEventListener('click', () => {
+            document.getElementById('toast-banner').classList.add('hidden');
+          });
+        }
+
+        document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            saveState();
+            renderHeaderAndTabs();
+          });
+        });
+
+        // 匯出備份（Export JSON）
+        const exportJsonBtn = document.getElementById('btn-export-json');
+        if (exportJsonBtn) {
+          exportJsonBtn.addEventListener('click', () => {
+            try {
+              const now = new Date();
+              const yyyy = now.getFullYear();
+              const mm = String(now.getMonth() + 1).padStart(2, '0');
+              const dd = String(now.getDate()).padStart(2, '0');
+              const dateStr = `${yyyy}-${mm}-${dd}`;
+
+              const payload = {
+                exportVersion: 2,
+                exportedAt: now.toISOString(),
+                ...state
+              };
+
+              const jsonStr = JSON.stringify(payload, null, 2);
+              const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `觀彼淇奧的奇想宇宙_備份_${dateStr}.json`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+
+              showToast('已成功匯出備份檔');
+            } catch (err) {
+              console.error('匯出備份失敗：', err);
+              showToast('匯出備份檔時發生錯誤，請稍後再試', 'error');
+            }
+          });
+        }
+
+        // 匯入還原（Import JSON）
+        const importJsonBtn = document.getElementById('btn-import-json');
+        const importJsonInput = document.getElementById('import-json-input');
+        if (importJsonBtn && importJsonInput) {
+          importJsonBtn.addEventListener('click', () => {
+            importJsonInput.value = '';
+            importJsonInput.click();
+          });
+
+          importJsonInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String(reader.result || ''));
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                  showToast('匯入失敗：JSON 格式錯誤，必須為有效的備份物件', 'error');
+                  return;
+                }
+
+                const hasRequiredArrays =
+                  Array.isArray(parsed.fabrics) &&
+                  Array.isArray(parsed.collectionItems) &&
+                  Array.isArray(parsed.savedInspirations);
+
+                if (!hasRequiredArrays) {
+                  showToast('匯入失敗：缺少必要欄位（fabrics、collectionItems 或 savedInspirations）', 'error');
+                  return;
+                }
+
+                const def = createDefaultState();
+                const validTabs = ['ledger', 'inspiration', 'collection'];
+                const merged = {
+                  ...def,
+                  ...parsed,
+                  activeTab: validTabs.includes(parsed.activeTab) ? parsed.activeTab : def.activeTab,
+                  fabrics: parsed.fabrics,
+                  reservedFabricIds: Array.isArray(parsed.reservedFabricIds) ? parsed.reservedFabricIds : def.reservedFabricIds,
+                  inspirationFolders:
+                    Array.isArray(parsed.inspirationFolders) && parsed.inspirationFolders.length
+                      ? parsed.inspirationFolders
+                      : def.inspirationFolders,
+                  inspirationLayers:
+                    Array.isArray(parsed.inspirationLayers) && parsed.inspirationLayers.length
+                      ? parsed.inspirationLayers
+                      : def.inspirationLayers,
+                  savedInspirations: parsed.savedInspirations,
+                  collectionFolders:
+                    Array.isArray(parsed.collectionFolders) && parsed.collectionFolders.length
+                      ? parsed.collectionFolders
+                      : def.collectionFolders,
+                  collectionItems: parsed.collectionItems
+                };
+
+                delete merged.exportVersion;
+                delete merged.exportedAt;
+
+                state = merged;
+                stagedCollectionImages = [];
+                stagedFabricImage = '';
+                saveState();
+                renderAll();
+
+                showToast(
+                  `已成功匯入備份：布料 ${state.fabrics.length} 筆、靈感 ${state.savedInspirations.length} 則、收藏架 ${state.collectionItems.length} 件`
+                );
+              } catch (err) {
+                console.error('匯入備份失敗：', err);
+                showToast('匯入失敗：無法解析 JSON 檔案，請確認檔案未損毀', 'error');
+              } finally {
+                importJsonInput.value = '';
+              }
+            };
+
+            reader.onerror = () => {
+              showToast('匯入失敗：讀取檔案時發生錯誤', 'error');
+              importJsonInput.value = '';
+            };
+
+            reader.readAsText(file, 'utf-8');
+          });
+        }
+
+        const resetBtn = document.getElementById('btn-reset-demo');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            state = createDefaultState();
+            stagedCollectionImages = [];
+            saveState();
+            renderAll();
+            showToast('已還原「觀彼淇奧的奇想宇宙」範例誌');
+          });
+        }
+
+        // 章節一：帳本與布料表單
+        const yearSelect = document.getElementById('ledger-year-select');
+        if (yearSelect) {
+          yearSelect.addEventListener('change', () => {
+            state.selectedYear = yearSelect.value;
+            saveState();
+            renderLedgerModule();
+          });
+        }
+
+        const monthSelect = document.getElementById('ledger-month-select');
+        if (monthSelect) {
+          monthSelect.addEventListener('change', () => {
+            state.selectedMonth = monthSelect.value;
+            saveState();
+            renderLedgerModule();
+          });
+        }
+
+        const filterMat = document.getElementById('filter-material');
+        if (filterMat) {
+          filterMat.addEventListener('change', () => {
+            state.filterMaterial = filterMat.value;
+            saveState();
+            renderLedgerModule();
+          });
+        }
+
+        const filterType = document.getElementById('filter-type');
+        if (filterType) {
+          filterType.addEventListener('change', () => {
+            state.filterType = filterType.value;
+            saveState();
+            renderLedgerModule();
+          });
+        }
+
+        const fabricDateInput = document.getElementById('fabric-date');
+        if (fabricDateInput && !fabricDateInput.value) {
+          fabricDateInput.value = new Date().toISOString().slice(0, 10);
+        }
+
+        const fabricImgInput = document.getElementById('fabric-image-input');
+        const fabricStagedPreview = document.getElementById('fabric-staged-preview');
+        const fabricStagedImg = document.getElementById('fabric-staged-img');
+        const clearFabricImgBtn = document.getElementById('btn-clear-fabric-img');
+
+        function syncFabricImagePreview() {
+          if (!fabricStagedPreview || !fabricStagedImg || !clearFabricImgBtn) return;
+          if (stagedFabricImage) {
+            fabricStagedImg.src = stagedFabricImage;
+            fabricStagedPreview.classList.remove('hidden');
+            clearFabricImgBtn.classList.remove('hidden');
+          } else {
+            fabricStagedImg.src = '';
+            fabricStagedPreview.classList.add('hidden');
+            clearFabricImgBtn.classList.add('hidden');
+          }
+        }
+
+        if (fabricImgInput) {
+          fabricImgInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              if (typeof reader.result === 'string') {
+                stagedFabricImage = reader.result;
+                syncFabricImagePreview();
+              }
+            };
+            reader.readAsDataURL(file);
+            fabricImgInput.value = '';
+          });
+        }
+
+        if (clearFabricImgBtn) {
+          clearFabricImgBtn.addEventListener('click', () => {
+            stagedFabricImage = '';
+            syncFabricImagePreview();
+          });
+        }
+
+        const fabricForm = document.getElementById('fabric-form');
+        if (fabricForm) {
+          fabricForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const date = document.getElementById('fabric-date').value;
+            const shop = document.getElementById('fabric-shop').value.trim();
+            const name = document.getElementById('fabric-name').value.trim();
+            const price = Number(document.getElementById('fabric-price').value) || 0;
+            const qty = Number(document.getElementById('fabric-qty').value) || 0;
+            const unit = document.getElementById('fabric-unit').value;
+            const color = document.getElementById('fabric-color').value;
+            const material = document.getElementById('fabric-material').value;
+            const type = document.getElementById('fabric-type').value;
+            const note = document.getElementById('fabric-note').value.trim();
+
+            if (!name || !shop || qty <= 0) {
+              showToast('請完整填寫店舖、布料名稱與大於 0 的庫存數量', 'error');
+              return;
+            }
+
+            state.fabrics.unshift({
+              id: 'fab-' + Date.now(),
+              date,
+              shop,
+              name,
+              price,
+              qty,
+              unit,
+              color,
+              material,
+              type,
+              note,
+              image: stagedFabricImage || ''
+            });
+
+            if (date && date.length >= 4) {
+              state.selectedYear = date.slice(0, 4);
+            }
+
+            document.getElementById('fabric-shop').value = '';
+            document.getElementById('fabric-name').value = '';
+            document.getElementById('fabric-price').value = '';
+            document.getElementById('fabric-qty').value = '1';
+            document.getElementById('fabric-note').value = '';
+            stagedFabricImage = '';
+            syncFabricImagePreview();
+
+            saveState();
+            renderLedgerModule();
+            renderInspirationModule();
+            renderHeaderAndTabs();
+            showToast(`已登錄布料「${name}」`);
+          });
+        }
+
+        // 章節二：靈感庫
+        const addInspFolderBtn = document.getElementById('btn-add-insp-folder');
+        if (addInspFolderBtn) {
+          addInspFolderBtn.addEventListener('click', () => {
+            const inp = document.getElementById('new-insp-folder-input');
+            const fname = (inp && inp.value.trim()) || '';
+            if (!fname) {
+              showToast('請先輸入新靈感資料夾名稱', 'error');
+              return;
+            }
+            if (!state.inspirationFolders.includes(fname)) {
+              state.inspirationFolders.push(fname);
+            }
+            state.activeInspirationFolder = fname;
+            if (inp) inp.value = '';
+            saveState();
+            renderInspirationModule();
+            showToast(`已新增並進入靈感資料夾「${fname}」`);
+          });
+        }
+
+        const addInspLayerBtn = document.getElementById('btn-add-insp-layer');
+        if (addInspLayerBtn) {
+          addInspLayerBtn.addEventListener('click', () => {
+            const nextIndex = state.inspirationLayers.length;
+            const defFab = state.fabrics[0] || null;
+            state.inspirationLayers.push({
+              id: 'layer-' + Date.now(),
+              name: getLayerChineseName(nextIndex),
+              mains: [
+                {
+                  id: 'slot-' + Date.now() + '-m',
+                  fabricId: defFab ? defFab.id : '',
+                  customColor: defFab ? defFab.color : '#9E472A',
+                  note: ''
+                }
+              ],
+              accents: [
+                {
+                  id: 'slot-' + Date.now() + '-a',
+                  fabricId: '',
+                  customColor: '#4F6347',
+                  note: ''
+                }
+              ]
+            });
+            saveState();
+            renderInspirationModule();
+            showToast(`已新增「${getLayerChineseName(nextIndex)}」`);
+          });
+        }
+
+        const uploadInspBtn = document.getElementById('btn-upload-inspiration');
+        if (uploadInspBtn) {
+          uploadInspBtn.addEventListener('click', () => {
+            const nameInput = document.getElementById('insp-name-input');
+            const folderSelect = document.getElementById('insp-folder-select');
+            const bagTypeInput = document.getElementById('insp-bag-type-input');
+            const tagsInput = document.getElementById('insp-tags-input');
+
+            const inspName = (nameInput && nameInput.value.trim()) || '';
+            const folder = (folderSelect && folderSelect.value) || state.inspirationFolders[0] || '未分類';
+            const bagType = (bagTypeInput && bagTypeInput.value.trim()) || '';
+            const tags = ((tagsInput && tagsInput.value) || '')
+              .split(/[,，、\s]+/)
+              .map((t) => t.replace(/^#/, '').trim())
+              .filter(Boolean);
+
+            if (!inspName) {
+              showToast('請先填寫靈感名稱', 'error');
+              return;
+            }
+            if (!bagType) {
+              showToast('請自填預計用於哪類包型', 'error');
+              return;
+            }
+
+            const compiledLayers = state.inspirationLayers.map((ly, lIdx) => {
+              const mapSlots = (arr, prefix) =>
+                (arr || []).map((sl, sIdx) => {
+                  const fab = state.fabrics.find((f) => f.id === sl.fabricId);
+                  return {
+                    code: `${prefix}${sIdx + 1}`,
+                    label: fab ? fab.name : sl.customColor || '自訂色票',
+                    color: (fab && fab.color) || sl.customColor || '#8C6D3F',
+                    note: sl.note || ''
+                  };
+                });
+
+              return {
+                name: ly.name || getLayerChineseName(lIdx),
+                mains: mapSlots(ly.mains, '主布'),
+                accents: mapSlots(ly.accents, '配布')
+              };
+            });
+
+            state.savedInspirations.unshift({
+              id: 'insp-' + Date.now(),
+              name: inspName,
+              bagType,
+              folder,
+              tags,
+              layersCount: compiledLayers.length,
+              layers: compiledLayers
+            });
+
+            state.activeInspirationFolder = folder;
+            state.activeInspirationBagType = bagType;
+            if (nameInput) nameInput.value = '';
+            if (bagTypeInput) bagTypeInput.value = '';
+            if (tagsInput) tagsInput.value = '';
+
+            saveState();
+            renderInspirationModule();
+            renderHeaderAndTabs();
+            showToast(`已將靈感「${inspName}」上傳至「${folder}」`);
+          });
+        }
+
+        const closeInspModalBtn = document.getElementById('btn-close-insp-modal');
+        if (closeInspModalBtn) {
+          closeInspModalBtn.addEventListener('click', () => {
+            document.getElementById('inspiration-detail-modal').classList.add('hidden');
+          });
+        }
+
+        // 章節三：收藏架
+        const colDateInput = document.getElementById('col-date');
+        if (colDateInput && !colDateInput.value) {
+          colDateInput.value = new Date().toISOString().slice(0, 10);
+        }
+
+        const addColFolderBtn = document.getElementById('btn-add-col-folder');
+        if (addColFolderBtn) {
+          addColFolderBtn.addEventListener('click', () => {
+            const inp = document.getElementById('new-col-folder-input');
+            const fn = (inp && inp.value.trim()) || '';
+            if (!fn) {
+              showToast('請輸入收藏資料夾名稱', 'error');
+              return;
+            }
+            if (!state.collectionFolders.includes(fn)) {
+              state.collectionFolders.push(fn);
+            }
+            state.activeCollectionFolder = fn;
+            if (inp) inp.value = '';
+            saveState();
+            renderCollectionModule();
+            showToast(`已建立收藏資料夾「${fn}」`);
+          });
+        }
+
+        const colImagesInput = document.getElementById('col-images-input');
+        if (colImagesInput) {
+          colImagesInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            const remaining = 10 - stagedCollectionImages.length;
+            if (remaining <= 0) {
+              showToast('作品圖片最多只能上傳 10 張', 'error');
+              colImagesInput.value = '';
+              return;
+            }
+            const allowedFiles = files.slice(0, remaining);
+            if (files.length > remaining) {
+              showToast(`已達 10 張上限，僅加入前 ${remaining} 張圖片`);
+            }
+            allowedFiles.forEach((file) => {
+              const reader = new FileReader();
+              reader.onload = () => {
+                if (typeof reader.result === 'string' && stagedCollectionImages.length < 10) {
+                  stagedCollectionImages.push(reader.result);
+                  renderStagedCollectionThumbs();
+                }
+              };
+              reader.readAsDataURL(file);
+            });
+            colImagesInput.value = '';
+          });
+        }
+
+        const addColUrlBtn = document.getElementById('btn-add-col-img-url');
+        if (addColUrlBtn) {
+          addColUrlBtn.addEventListener('click', () => {
+            const urlInp = document.getElementById('col-img-url-input');
+            const urlVal = (urlInp && urlInp.value.trim()) || '';
+            if (!urlVal) {
+              showToast('請先輸入圖片網址', 'error');
+              return;
+            }
+            if (stagedCollectionImages.length >= 10) {
+              showToast('作品圖片最多只能上傳 10 張', 'error');
+              return;
+            }
+            stagedCollectionImages.push(urlVal);
+            if (urlInp) urlInp.value = '';
+            renderStagedCollectionThumbs();
+          });
+        }
+
+        document.querySelectorAll('.col-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.collectionFilterStatus = btn.dataset.colFilter;
+            saveState();
+            renderCollectionModule();
+          });
+        });
+
+        const colForm = document.getElementById('collection-form');
+        if (colForm) {
+          colForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('col-title').value.trim();
+            const status = document.getElementById('col-status').value;
+            const folder = document.getElementById('col-folder').value || state.collectionFolders[0] || '未分類';
+            const date = document.getElementById('col-date').value;
+            const tags = document
+              .getElementById('col-tags')
+              .value.split(/[,，、\s]+/)
+              .map((t) => t.replace(/^#/, '').trim())
+              .filter(Boolean);
+            const notes = document.getElementById('col-notes').value.trim();
+
+            if (!title) {
+              showToast('請填寫設計稿或成品名稱', 'error');
+              return;
+            }
+            if (stagedCollectionImages.length < 1) {
+              showToast('請至少上傳 1 張圖片（最多 10 張，第 1 張將作為首圖縮圖）', 'error');
+              return;
+            }
+            if (stagedCollectionImages.length > 10) {
+              showToast('作品圖片最多只能上傳 10 張', 'error');
+              return;
+            }
+
+            state.collectionItems.unshift({
+              id: 'col-' + Date.now(),
+              title,
+              status,
+              folder,
+              date,
+              tags,
+              notes,
+              images: [...stagedCollectionImages]
+            });
+
+            stagedCollectionImages = [];
+            state.activeCollectionFolder = folder;
+            document.getElementById('col-title').value = '';
+            document.getElementById('col-tags').value = '';
+            document.getElementById('col-notes').value = '';
+
+            saveState();
+            renderCollectionModule();
+            renderHeaderAndTabs();
+            showToast(`已將「${title}」存入收藏架（首圖已設定）`);
+          });
+        }
+
+        const closeColModalBtn = document.getElementById('btn-close-col-modal');
+        if (closeColModalBtn) {
+          closeColModalBtn.addEventListener('click', () => {
+            document.getElementById('collection-gallery-modal').classList.add('hidden');
+          });
+        }
+      }
+
+      function renderAll() {
+        renderLedgerModule();
+        renderInspirationModule();
+        renderCollectionModule();
+        renderHeaderAndTabs();
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
